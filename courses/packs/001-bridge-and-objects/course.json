@@ -1,0 +1,581 @@
+{
+    "chapters": [],
+    "quests": [
+        {
+            "id": "05",
+            "chapter": 2,
+            "title": "The Gatekeeper",
+            "concept": "Boolean logic and conditionals",
+            "xp": 100,
+            "story": "The northern gate admits only qualified travelers. Its guards need a consistent rule for admission.",
+            "lesson": "A conditional chooses a branch based on a boolean expression. A boolean represents true or false; comparisons and logical operators combine conditions. The rule must handle boundary cases, not just typical inputs.",
+            "task": "Implement canEnter. A traveler may enter if their level is at least 5 and they possess a permit, or if they are a guild member regardless of level or permit.",
+            "starter": "public class Main {\n    public static boolean canEnter(int level, boolean hasPermit, boolean guildMember) {\n        // Your code here\n        return false;\n    }\n}",
+            "example": "canEnter(5, true, false) → true\ncanEnter(4, true, false) → false",
+            "run": "System.out.println(Main.canEnter(5,true,false));",
+            "tests": [
+                ["Boundary level", "Main.canEnter(5,true,false)"],
+                ["Below level", "!Main.canEnter(4,true,false)"],
+                ["Missing permit", "!Main.canEnter(10,false,false)"],
+                ["Guild exception", "Main.canEnter(1,false,true)"]
+            ],
+            "hints": [
+                "Separate the normal admission rule from the exception.",
+                "Use >= for the level boundary. Which operator requires two conditions to hold, and which allows either route?"
+            ],
+            "sections": [
+                {
+                    "title": "Comparisons produce booleans",
+                    "text": "The expression score >= 50 evaluates to true at 50, whereas score > 50 does not. Choosing the wrong operator is a common source of boundary bugs. A boolean variable can be used directly without comparing it to true.",
+                    "code": "boolean qualified = score >= 50;\nif (qualified) {\n    System.out.println(\"Qualified\");\n}",
+                    "question": "What would happen at exactly 50 if the operator were >?"
+                },
+                {
+                    "title": "Combining independent rules",
+                    "text": "&& means both conditions must be true; || means at least one must be true. && has higher precedence than ||, but parentheses make the business rule explicit. The ! operator reverses a boolean. The operators short-circuit: the right side is skipped when the left already determines the result.",
+                    "code": "boolean mayBorrow = (hasCard && !overdue) || staff;",
+                    "question": "If staff is true, what happens when hasCard is false?"
+                },
+                {
+                    "title": "Return the condition directly",
+                    "text": "A method returning boolean can return a comparison rather than using if/else to return true or false. Branching is useful when the two paths perform different work, but a direct expression is often clearer for a simple rule.",
+                    "code": "static boolean isEven(int n) {\n    return n % 2 == 0;\n}",
+                    "question": "Which input combinations would you test to prove each part of the rule?"
+                }
+            ]
+        },
+        {
+            "id": "06",
+            "chapter": 2,
+            "title": "The Lantern Watch",
+            "concept": "Loops and accumulation",
+            "xp": 100,
+            "story": "A watchtower tracks lantern fuel for several nights. Determine how much fuel remains before the first empty night.",
+            "lesson": "Loops repeat operations while a condition holds. For an ordered sequence, an accumulator records a result across iterations. A break statement ends the loop immediately; continue skips the remaining statements in the current iteration.",
+            "task": "Implement fuelBeforeEmpty. Sum the positive fuel amounts in an int array, stopping at the first value equal to zero or below. Do not include later values. Return 0 for an empty array.",
+            "starter": "public class Main {\n    public static int fuelBeforeEmpty(int[] amounts) {\n        // Your code here\n        return 0;\n    }\n}",
+            "example": "fuelBeforeEmpty(new int[]{3, 7, 0, 9}) → 10",
+            "run": "System.out.println(Main.fuelBeforeEmpty(new int[]{3,7,0,9}));",
+            "tests": [
+                [
+                    "Stops at zero",
+                    "Main.fuelBeforeEmpty(new int[]{3,7,0,9})==10"
+                ],
+                [
+                    "Stops at negative",
+                    "Main.fuelBeforeEmpty(new int[]{2,-1,8})==2"
+                ],
+                ["No stop", "Main.fuelBeforeEmpty(new int[]{1,4})==5"],
+                ["Empty", "Main.fuelBeforeEmpty(new int[]{})==0"],
+                ["Stops immediately", "Main.fuelBeforeEmpty(new int[]{0,9})==0"]
+            ],
+            "hints": [
+                "An accumulator should be initialized before the loop.",
+                "Check the stopping condition before updating the total. What statement exits a loop?"
+            ],
+            "sections": [
+                {
+                    "title": "Arrays and iteration",
+                    "text": "An array has a fixed length and indexed elements starting at zero. An enhanced for loop retrieves each value in order without requiring an index. Use an indexed for loop when you need the element position or to update the array itself.",
+                    "code": "int[] charges = {2, 4, 6};\nfor (int charge : charges) {\n    System.out.println(charge);\n}",
+                    "question": "What happens when the array has no elements?"
+                },
+                {
+                    "title": "Accumulators and scope",
+                    "text": "An accumulator is declared outside a loop so its value survives each iteration. Updating it with += adds to the prior value. If you redeclare it inside the loop, each iteration starts from scratch.",
+                    "code": "int total = 0;\nfor (int charge : charges) {\n    total += charge;\n}",
+                    "question": "Trace the value of total after each iteration."
+                },
+                {
+                    "title": "Stopping versus skipping",
+                    "text": "break exits the nearest loop, whereas continue skips only the current iteration. Return exits the whole method. The placement of the stopping check relative to the accumulation determines whether the stopping value is included.",
+                    "code": "for (int n : charges) {\n    if (n < 0) continue;\n    System.out.println(n);\n}",
+                    "question": "Why would continue not satisfy a requirement to ignore all values after a sentinel?"
+                }
+            ]
+        },
+        {
+            "id": "07",
+            "chapter": 2,
+            "title": "The Inscription",
+            "concept": "Strings and normalization",
+            "xp": 100,
+            "story": "Travelers speak passwords with inconsistent capitalization and spaces. Normalize their inscriptions before comparing them.",
+            "lesson": "String is an object representing immutable text. Methods that appear to change a String return a new String. Use equals to compare text contents, not ==, which compares object references.",
+            "task": "Implement matchesPassphrase. Remove leading and trailing whitespace using strip, then compare the two strings ignoring case. Inputs are non-null.",
+            "starter": "public class Main {\n    public static boolean matchesPassphrase(String entered, String expected) {\n        // Your code here\n        return false;\n    }\n}",
+            "example": "matchesPassphrase(\"  Silver Moon \", \"silver moon\") → true",
+            "run": "System.out.println(Main.matchesPassphrase(\"  Silver Moon \",\"silver moon\"));",
+            "tests": [
+                [
+                    "Case and spaces",
+                    "Main.matchesPassphrase(\"  Silver Moon \",\"silver moon\")"
+                ],
+                ["Both trimmed", "Main.matchesPassphrase(\"oak\",\" OAK \")"],
+                ["Different text", "!Main.matchesPassphrase(\"oak\",\"ash\")"],
+                [
+                    "Distinct objects",
+                    "Main.matchesPassphrase(new String(\"oak\"),new String(\"oak\"))"
+                ],
+                ["Empty normalized", "Main.matchesPassphrase(\"   \",\"\")"]
+            ],
+            "hints": [
+                "Look at strip() and equalsIgnoreCase().",
+                "String methods return new values. Normalize both inputs before comparing them."
+            ],
+            "sections": [
+                {
+                    "title": "Reference equality and value equality",
+                    "text": "Two different String objects can contain the same text. == asks whether the references identify the same object; equals asks whether the contents match. String interning can make == appear to work in simple examples, which hides the bug.",
+                    "code": "String a = new String(\"rune\");\nString b = new String(\"rune\");\nSystem.out.println(a == b);      // false\nSystem.out.println(a.equals(b)); // true",
+                    "question": "Why might testing only string literals conceal an incorrect == comparison?"
+                },
+                {
+                    "title": "Immutability",
+                    "text": "Calling strip does not change the original string. It returns a result which you must use or assign. equalsIgnoreCase compares strings without requiring you to manually convert their case.",
+                    "code": "String label = \"  torch  \";\nString clean = label.strip();\n// label still contains its original spaces.",
+                    "question": "If you call label.strip() without storing the result, what does label contain?"
+                },
+                {
+                    "title": "Define the normalization rule",
+                    "text": "Removing leading and trailing whitespace is different from removing all spaces. A phrase with an internal space is not necessarily the same as a phrase without it. Follow the stated contract rather than normalizing more aggressively than required.",
+                    "code": "\"ice rune\".equalsIgnoreCase(\"icerune\") // false",
+                    "question": "Should empty strings match after normalization? Read the assignment contract."
+                }
+            ]
+        },
+        {
+            "id": "08",
+            "chapter": 3,
+            "title": "The Adventurer Awakens",
+            "concept": "Classes, objects and instance state",
+            "xp": 100,
+            "story": "Two adventurers arrive at the guild. They must carry independent experience records.",
+            "lesson": "A class defines a type: a description of state and behavior. An object is an instance created from that class. Instance fields belong to an individual object; static fields belong to the class and are shared by all its instances.",
+            "task": "Complete Adventurer.gainXP and getXP. Each new Adventurer starts with 0 XP. gainXP adds the supplied nonnegative amount to that instance, and getXP returns its current XP. The nested class lets the exercise remain in one Main.java file.",
+            "starter": "public class Main {\n    public static class Adventurer {\n        private int xp;\n\n        public void gainXP(int amount) {\n            // Your code here\n        }\n\n        public int getXP() {\n            return 0;\n        }\n    }\n}",
+            "example": "An adventurer gains 10 then 5 XP → 15; a different adventurer remains at 0.",
+            "run": "var a=new Main.Adventurer(); a.gainXP(10); System.out.println(a.getXP());",
+            "tests": [
+                ["Initial state", "new Main.Adventurer().getXP()==0"],
+                [
+                    "Accumulation",
+                    "new java.util.function.BooleanSupplier(){public boolean getAsBoolean(){var a=new Main.Adventurer();a.gainXP(10);a.gainXP(5);return a.getXP()==15;}}.getAsBoolean()"
+                ],
+                [
+                    "Independent objects",
+                    "new java.util.function.BooleanSupplier(){public boolean getAsBoolean(){var a=new Main.Adventurer();var b=new Main.Adventurer();a.gainXP(9);return a.getXP()==9&&b.getXP()==0;}}.getAsBoolean()"
+                ]
+            ],
+            "hints": [
+                "The field xp is already declared. You need to update the current object’s field, not a new local variable.",
+                "A void method changes state without returning a value; the getter reads that state."
+            ],
+            "sections": [
+                {
+                    "title": "A class is not an object",
+                    "text": "The class is a definition. The new expression allocates an instance and returns a reference to it. Two calls to new produce distinct objects with independent instance fields.",
+                    "code": "class Torch {\n    int fuel;\n}\n// In a method:\nTorch first = new Torch();\nTorch second = new Torch();\nfirst.fuel = 5;",
+                    "question": "What value does second.fuel have after modifying first?"
+                },
+                {
+                    "title": "Static and instance members",
+                    "text": "Static members are accessed through the class and do not have an implicit current instance. An instance method runs on a particular object and can read or modify that object’s fields. Java supplies a default value of 0 for an int instance field, but local variables require explicit initialization before use.",
+                    "code": "class Counter {\n    int value;\n    void increment() {\n        value++;\n    }\n}",
+                    "question": "What would change if value were declared static?"
+                },
+                {
+                    "title": "References can alias",
+                    "text": "Assigning one reference to another variable does not clone its object. Both variables can refer to the same instance. Mutating through either reference changes that shared object.",
+                    "code": "Torch a = new Torch();\nTorch b = a;\nb.fuel = 7;\n// a.fuel is now also 7.",
+                    "question": "How would you create a second independent Torch?"
+                },
+                {
+                    "title": "Why a nested class?",
+                    "text": "Java source files usually contain one public top-level class named after the file. For this exercise Main contains a static nested Adventurer class so the test harness can instantiate it as Main.Adventurer. Its own instance fields are still independent. The static modifier on the nested class does not make its fields static."
+                }
+            ]
+        },
+        {
+            "id": "09",
+            "chapter": 3,
+            "title": "Names of the Guild",
+            "concept": "Constructors and this",
+            "xp": 100,
+            "story": "The guild records each adventurer’s name and starting level when they arrive.",
+            "lesson": "A constructor initializes a new object. It has the same name as its class and no return type. The this keyword refers to the object being constructed or the receiver of an instance method.",
+            "task": "Implement Adventurer(String name, int level) and both getters. Preserve the supplied values. Inputs are valid.",
+            "starter": "public class Main {\n    public static class Adventurer {\n        private String name;\n        private int level;\n\n        public Adventurer(String name, int level) {\n            // Initialize the fields\n        }\n\n        public String getName() { return null; }\n        public int getLevel() { return 0; }\n    }\n}",
+            "example": "new Adventurer(\"Mira\", 3) → name Mira, level 3",
+            "run": "var a=new Main.Adventurer(\"Mira\",3); System.out.println(a.getName()+\" \"+a.getLevel());",
+            "tests": [
+                [
+                    "Name stored",
+                    "\"Mira\".equals(new Main.Adventurer(\"Mira\",3).getName())"
+                ],
+                [
+                    "Level stored",
+                    "new Main.Adventurer(\"Mira\",3).getLevel()==3"
+                ],
+                [
+                    "Different inputs",
+                    "\"Rook\".equals(new Main.Adventurer(\"Rook\",8).getName())&&new Main.Adventurer(\"Rook\",8).getLevel()==8"
+                ]
+            ],
+            "hints": [
+                "The parameters and fields have the same names. Which one should be on the left of the assignment?",
+                "Use this.field to identify the object’s field, then return the stored values from the getters."
+            ],
+            "sections": [
+                {
+                    "title": "Construction establishes initial state",
+                    "text": "The constructor runs as part of new. Without an explicit constructor, Java provides a no-argument default constructor, but once you declare a constructor the compiler no longer supplies that default. A constructor is not a regular method and cannot declare a return type, even void.",
+                    "code": "class MapMarker {\n    String label;\n    MapMarker(String initialLabel) {\n        label = initialLabel;\n    }\n}",
+                    "question": "Can you still call new MapMarker() after declaring only the constructor shown?"
+                },
+                {
+                    "title": "Shadowing and this",
+                    "text": "A parameter may have the same name as a field. Inside the constructor, an unqualified name refers to the parameter; this.name refers to the field. An assignment from the parameter to itself changes no object state.",
+                    "code": "class Gem {\n    private int value;\n    Gem(int value) {\n        this.value = value;\n    }\n}",
+                    "question": "What does value = value do inside this constructor?"
+                },
+                {
+                    "title": "Getters are behavior, not magic",
+                    "text": "A getter is an ordinary method. Its body determines what callers receive. Keeping fields private lets the class control how its state is exposed. This is the beginning of encapsulation; getters do not automatically exist just because a field has been declared."
+                }
+            ]
+        },
+        {
+            "id": "10",
+            "chapter": 3,
+            "title": "The Vitality Ward",
+            "concept": "Encapsulation and invariants",
+            "xp": 100,
+            "story": "A healer wards adventurers against impossible health values. The character must never hold negative health or exceed maximum health.",
+            "lesson": "Encapsulation means controlling access to internal state through an intentional public interface. A class invariant is a condition that should remain true after every public operation. Here health must always be between 0 and maxHealth.",
+            "task": "Complete Health(int maxHealth), damage, heal and getHealth. Start at maxHealth. damage and heal take nonnegative amounts and clamp health to [0,maxHealth]. Assume maxHealth is positive and no arithmetic overflow.",
+            "starter": "public class Main {\n    public static class Health {\n        private final int maxHealth;\n        private int health;\n\n        public Health(int maxHealth) {\n            this.maxHealth = maxHealth;\n            // Set the initial health\n        }\n        public void damage(int amount) { }\n        public void heal(int amount) { }\n        public int getHealth() { return 0; }\n    }\n}",
+            "example": "Maximum 20; damage 30 → 0; heal 50 → 20.",
+            "run": "var h=new Main.Health(20);h.damage(30);System.out.println(h.getHealth());h.heal(50);System.out.println(h.getHealth());",
+            "tests": [
+                ["Starts full", "new Main.Health(20).getHealth()==20"],
+                [
+                    "Damage clamp",
+                    "new java.util.function.BooleanSupplier(){public boolean getAsBoolean(){var h=new Main.Health(20);h.damage(30);return h.getHealth()==0;}}.getAsBoolean()"
+                ],
+                [
+                    "Heal clamp",
+                    "new java.util.function.BooleanSupplier(){public boolean getAsBoolean(){var h=new Main.Health(20);h.damage(7);h.heal(50);return h.getHealth()==20;}}.getAsBoolean()"
+                ],
+                [
+                    "Normal transitions",
+                    "new java.util.function.BooleanSupplier(){public boolean getAsBoolean(){var h=new Main.Health(20);h.damage(7);h.heal(2);return h.getHealth()==15;}}.getAsBoolean()"
+                ]
+            ],
+            "hints": [
+                "Initialize the mutable health field in the constructor.",
+                "Consider Math.max for a lower limit and Math.min for an upper limit, or use conditional statements."
+            ],
+            "sections": [
+                {
+                    "title": "Private state and the public contract",
+                    "text": "If callers can freely assign to a health field, no method can ensure it stays valid. Private fields force callers to use controlled operations. Avoid automatically adding setters for every field: a setter may expose a change the domain should not permit.",
+                    "code": "class Bank {\n    private int balance;\n    void deposit(int amount) {\n        if (amount > 0) balance += amount;\n    }\n}",
+                    "question": "Why would a public setBalance method undermine this deposit rule?"
+                },
+                {
+                    "title": "final versus mutable fields",
+                    "text": "A final field must be assigned once, usually in the constructor. It cannot be reassigned afterward. This is useful for a fixed maximum; current health must change, so it is not final. A final reference prevents reassigning the reference, not mutating its object."
+                },
+                {
+                    "title": "Bounding a value",
+                    "text": "Math.max(a,b) chooses the greater number and Math.min chooses the smaller. These functions are useful for clamping values after arithmetic. You can also implement the same decision with if statements.",
+                    "code": "int temperature = Math.max(0, -5); // 0\nint limited = Math.min(100, 125);  // 100",
+                    "question": "Which operation prevents a value from becoming negative?"
+                },
+                {
+                    "title": "Test transitions, not just outcomes",
+                    "text": "A stateful object should be tested over sequences of operations. Cover initialization, typical updates, extreme updates and recovery from a boundary. A test that only checks the constructor cannot catch errors in damage or healing."
+                }
+            ]
+        },
+        {
+            "id": "11",
+            "chapter": 3,
+            "title": "The Shared Lantern",
+            "concept": "Composition and delegation",
+            "xp": 100,
+            "story": "Every expedition carries a lantern. The expedition should ask its lantern to burn fuel rather than tracking a second, conflicting fuel count.",
+            "lesson": "Composition models a has-a relationship: an object holds a reference to another object and delegates related behavior to it. This keeps responsibilities local to the object that owns the state.",
+            "task": "Implement Expedition.travel and remainingFuel. Store the supplied Lantern reference (do not copy it). Each travel consumes 1 fuel by calling burn. remainingFuel returns the lantern’s current fuel.",
+            "starter": "public class Main {\n    public static class Lantern {\n        private int fuel;\n        public Lantern(int fuel) { this.fuel = fuel; }\n        public void burn() { if (fuel > 0) fuel--; }\n        public int getFuel() { return fuel; }\n    }\n\n    public static class Expedition {\n        private final Lantern lantern;\n        public Expedition(Lantern lantern) { this.lantern = lantern; }\n        public void travel() { }\n        public int remainingFuel() { return 0; }\n    }\n}",
+            "example": "Lantern starts at 3; expedition travels twice → 1.",
+            "run": "var l=new Main.Lantern(3);var e=new Main.Expedition(l);e.travel();e.travel();System.out.println(e.remainingFuel());",
+            "tests": [
+                [
+                    "Initial fuel",
+                    "new Main.Expedition(new Main.Lantern(3)).remainingFuel()==3"
+                ],
+                [
+                    "Delegation",
+                    "new java.util.function.BooleanSupplier(){public boolean getAsBoolean(){var l=new Main.Lantern(3);var e=new Main.Expedition(l);e.travel();e.travel();return e.remainingFuel()==1&&l.getFuel()==1;}}.getAsBoolean()"
+                ],
+                [
+                    "Empty lantern",
+                    "new java.util.function.BooleanSupplier(){public boolean getAsBoolean(){var l=new Main.Lantern(0);var e=new Main.Expedition(l);e.travel();return e.remainingFuel()==0;}}.getAsBoolean()"
+                ],
+                [
+                    "Shared state",
+                    "new java.util.function.BooleanSupplier(){public boolean getAsBoolean(){var l=new Main.Lantern(4);var a=new Main.Expedition(l);var b=new Main.Expedition(l);a.travel();return b.remainingFuel()==3;}}.getAsBoolean()"
+                ]
+            ],
+            "hints": [
+                "The Expedition already contains a Lantern reference. Which methods does Lantern expose?",
+                "Delegate the travel operation to burn(), and use the existing getter to read fuel. Do not introduce another fuel field."
+            ],
+            "sections": [
+                {
+                    "title": "Has-a relationships",
+                    "text": "A cart has wheels; a wheel is not a subtype of a cart. Composition is usually the straightforward way to represent this relationship. By storing a reference, the outer object can use the inner object’s behavior without duplicating its rules.",
+                    "code": "class Compass {\n    String direction() { return \"north\"; }\n}\nclass Scout {\n    private final Compass compass;\n    Scout(Compass compass) { this.compass = compass; }\n    String heading() { return compass.direction(); }\n}",
+                    "question": "Which class should be responsible for calculating the heading?"
+                },
+                {
+                    "title": "Delegation protects invariants",
+                    "text": "The lantern already knows how to prevent fuel from going below zero. Reimplementing the calculation in Expedition risks inconsistent behavior if the lantern rules change. Calling its public method preserves that contract."
+                },
+                {
+                    "title": "Reference sharing is deliberate",
+                    "text": "Passing a Lantern into the constructor passes a copy of its reference, not a copy of the object. Other holders of that reference observe the same state. This exercise intentionally uses that behavior; in a real program you might instead create a private copy if independent ownership is required.",
+                    "code": "Lantern l = new Lantern(3);\nExpedition e = new Expedition(l);",
+                    "question": "If l is burned directly, should e see the updated fuel? Why?"
+                }
+            ]
+        },
+        {
+            "id": "12",
+            "chapter": 3,
+            "title": "The Smith’s Orders",
+            "concept": "Method overloading",
+            "xp": 100,
+            "story": "The smith accepts an order with a default quantity or a custom quantity. Provide one clear method name for both forms.",
+            "lesson": "Method overloading allows multiple methods with the same name when their parameter lists differ. Java selects an overload at compile time based on the supplied arguments. Return type alone cannot distinguish overloads.",
+            "task": "Complete both cost overloads. cost(int unitPrice) returns the cost of one unit. cost(int unitPrice, int quantity) returns the cost of that many units. Have the one-argument version delegate to the two-argument version. Inputs are nonnegative.",
+            "starter": "public class Main {\n    public static int cost(int unitPrice) {\n        return 0;\n    }\n    public static int cost(int unitPrice, int quantity) {\n        return 0;\n    }\n}",
+            "example": "cost(7) → 7\ncost(7, 3) → 21",
+            "run": "System.out.println(Main.cost(7));System.out.println(Main.cost(7,3));",
+            "tests": [
+                ["Default", "Main.cost(7)==7"],
+                ["Quantity", "Main.cost(7,3)==21"],
+                ["Zero quantity", "Main.cost(7,0)==0"],
+                ["Zero price", "Main.cost(0,9)==0"]
+            ],
+            "hints": [
+                "One implementation can contain the arithmetic; the other can call it.",
+                "A one-unit order is the same as an explicit order with quantity 1."
+            ],
+            "sections": [
+                {
+                    "title": "One name, multiple signatures",
+                    "text": "A method signature includes its name and parameter types. Java can distinguish say(String) from say(String,int) because the argument lists differ. Changing only the return type produces a compilation error.",
+                    "code": "static void greet(String name) { }\nstatic void greet(String name, int times) { }",
+                    "question": "Which overload is selected by greet(\"Mira\", 2)?"
+                },
+                {
+                    "title": "Overload selection is compile-time",
+                    "text": "Java considers the declared types and number of arguments. Some conversions such as widening an int to a long are permitted, which can create ambiguous overloads when neither candidate is clearly better. Keep overloads coherent and unsurprising."
+                },
+                {
+                    "title": "Delegate default behavior",
+                    "text": "One overload may provide a sensible default and call the more general overload. This keeps the main implementation in a single place so later rule changes do not have to be repeated.",
+                    "code": "static int distance(int steps) {\n    return distance(steps, 2);\n}\nstatic int distance(int steps, int stride) {\n    return steps * stride;\n}",
+                    "question": "Why is this preferable to duplicating the calculation in both overloads?"
+                }
+            ]
+        },
+        {
+            "id": "13",
+            "chapter": 4,
+            "title": "The Guardian’s Oath",
+            "concept": "Inheritance and super",
+            "xp": 100,
+            "story": "The guild appoints a guardian, an adventurer with an additional defensive ability.",
+            "lesson": "Inheritance creates an is-a relationship. A subclass extends a superclass, inheriting accessible behavior and adding or specializing its own behavior. Constructors are not inherited; subclass constructors invoke a superclass constructor.",
+            "task": "Complete Guardian so it extends Adventurer, passes its name to the superclass constructor, stores armor, and exposes getArmor. The inherited getName method must continue to work.",
+            "starter": "public class Main {\n    public static class Adventurer {\n        private final String name;\n        public Adventurer(String name) { this.name = name; }\n        public String getName() { return name; }\n    }\n    public static class Guardian extends Adventurer {\n        private final int armor;\n        public Guardian(String name, int armor) {\n            super(name);\n            this.armor = 0; // Replace this value\n        }\n        public int getArmor() { return 0; }\n    }\n}",
+            "example": "new Guardian(\"Mira\", 8) → inherited name Mira, armor 8",
+            "run": "var g=new Main.Guardian(\"Mira\",8);System.out.println(g.getName()+\" \"+g.getArmor());",
+            "tests": [
+                [
+                    "Inherited behavior",
+                    "\"Mira\".equals(new Main.Guardian(\"Mira\",8).getName())"
+                ],
+                [
+                    "Subclass state",
+                    "new Main.Guardian(\"Mira\",8).getArmor()==8"
+                ],
+                ["Zero armor", "new Main.Guardian(\"Rook\",0).getArmor()==0"],
+                [
+                    "Subtype assignment",
+                    "new java.util.function.BooleanSupplier(){public boolean getAsBoolean(){Main.Adventurer a=new Main.Guardian(\"Rook\",4);return \"Rook\".equals(a.getName());}}.getAsBoolean()"
+                ]
+            ],
+            "hints": [
+                "super(name) invokes the parent constructor. The name does not need another field in Guardian.",
+                "Store the armor argument in Guardian’s own field and return that field."
+            ],
+            "sections": [
+                {
+                    "title": "Is-a versus has-a",
+                    "text": "A Guardian is an Adventurer, so code expecting an Adventurer can accept a Guardian. A Guardian has a shield, which would instead be modeled with composition. Choose inheritance only when the subtype truly satisfies the superclass contract."
+                },
+                {
+                    "title": "Construction across a hierarchy",
+                    "text": "A subclass constructor must initialize its superclass. If the parent lacks a no-argument constructor, explicitly call super with suitable arguments. Java 21 requires the super call to be the first statement. The parent establishes its own state, then the subclass establishes additional state.",
+                    "code": "class Vehicle {\n    Vehicle(String id) { }\n}\nclass Cart extends Vehicle {\n    Cart(String id) { super(id); }\n}",
+                    "question": "Why would omitting super(id) fail here?"
+                },
+                {
+                    "title": "Private fields remain private",
+                    "text": "The subclass can call accessible inherited methods but cannot access a private field of the superclass directly. This keeps the superclass responsible for its own invariants. A private name can be exposed safely by getName rather than duplicated in every subclass."
+                }
+            ]
+        },
+        {
+            "id": "14",
+            "chapter": 4,
+            "title": "The Trial of Forms",
+            "concept": "Overriding and polymorphism",
+            "xp": 100,
+            "story": "Different combatants answer the same attack command in different ways. The battle engine should not need to identify every subtype.",
+            "lesson": "Polymorphism lets code operate on a common supertype while the actual object supplies its specialized instance behavior. Overriding replaces an inherited instance method with a compatible method in the subclass. Dynamic dispatch chooses the implementation at runtime.",
+            "task": "Override attack in Mage to return 12 and in Guardian to return 7. The base Combatant returns 3. Implement totalDamage for an array of Combatant references, summing attack() for each without type checks.",
+            "starter": "public class Main {\n    public static class Combatant {\n        public int attack() { return 3; }\n    }\n    public static class Mage extends Combatant {\n        // Override attack\n    }\n    public static class Guardian extends Combatant {\n        // Override attack\n    }\n    public static int totalDamage(Combatant[] party) {\n        return 0;\n    }\n}",
+            "example": "[Mage, Guardian, Combatant] → 22 damage",
+            "run": "System.out.println(Main.totalDamage(new Main.Combatant[]{new Main.Mage(),new Main.Guardian(),new Main.Combatant()}));",
+            "tests": [
+                [
+                    "Mage through base reference",
+                    "((Main.Combatant)new Main.Mage()).attack()==12"
+                ],
+                [
+                    "Guardian through base reference",
+                    "((Main.Combatant)new Main.Guardian()).attack()==7"
+                ],
+                [
+                    "Mixed party",
+                    "Main.totalDamage(new Main.Combatant[]{new Main.Mage(),new Main.Guardian(),new Main.Combatant()})==22"
+                ],
+                ["Empty party", "Main.totalDamage(new Main.Combatant[]{})==0"]
+            ],
+            "hints": [
+                "Use the same method signature in each subclass and add @Override.",
+                "The loop variable can have type Combatant. Calling attack on it will use the correct implementation automatically."
+            ],
+            "sections": [
+                {
+                    "title": "Override versus overload",
+                    "text": "An override uses the same signature as an inherited instance method. An overload introduces a different parameter list. The @Override annotation asks the compiler to confirm that you are overriding something, catching mistakes such as a misspelled method name.",
+                    "code": "class Creature { int speed() { return 1; } }\nclass Wolf extends Creature {\n    @Override int speed() { return 4; }\n}",
+                    "question": "What happens if Wolf declares speed(int bonus) instead?"
+                },
+                {
+                    "title": "Declared type and runtime type",
+                    "text": "The declared type tells the compiler which methods are available. The actual object determines which override runs. A Creature variable pointing to a Wolf can call speed because Creature declares it; runtime dispatch chooses Wolf’s implementation.",
+                    "code": "Creature c = new Wolf();\nSystem.out.println(c.speed()); // 4",
+                    "question": "Can c call a method declared only by Wolf without narrowing the type?"
+                },
+                {
+                    "title": "Design for extensibility",
+                    "text": "If the battle engine switches on every possible subtype, adding a new class requires editing the engine. Calling a common method delegates the decision to each object. That is a practical reason for polymorphism, not merely a syntax feature."
+                }
+            ]
+        },
+        {
+            "id": "15",
+            "chapter": 5,
+            "title": "The Merchant’s Contract",
+            "concept": "Interfaces and implementation",
+            "xp": 100,
+            "story": "The merchant accepts goods from many sources. Every sellable object must provide a price, regardless of its class hierarchy.",
+            "lesson": "An interface describes a contract a class agrees to implement. Code can depend on the interface rather than a particular class. Unlike class inheritance, a class can implement multiple interfaces.",
+            "task": "Make Gem and Potion implement Sellable, return 20 and 5 respectively from price(), then complete basketTotal to add the prices of all Sellable objects. No type-specific branches.",
+            "starter": "public class Main {\n    public interface Sellable {\n        int price();\n    }\n    public static class Gem implements Sellable {\n        public int price() { return 0; }\n    }\n    public static class Potion implements Sellable {\n        public int price() { return 0; }\n    }\n    public static int basketTotal(Sellable[] items) {\n        return 0;\n    }\n}",
+            "example": "[Gem, Potion, Potion] → 30",
+            "run": "System.out.println(Main.basketTotal(new Main.Sellable[]{new Main.Gem(),new Main.Potion(),new Main.Potion()}));",
+            "tests": [
+                ["Gem price", "new Main.Gem().price()==20"],
+                ["Potion price", "new Main.Potion().price()==5"],
+                [
+                    "Mixed basket",
+                    "Main.basketTotal(new Main.Sellable[]{new Main.Gem(),new Main.Potion(),new Main.Potion()})==30"
+                ],
+                [
+                    "Unknown implementation",
+                    "Main.basketTotal(new Main.Sellable[]{()->13})==13"
+                ],
+                ["Empty", "Main.basketTotal(new Main.Sellable[]{})==0"]
+            ],
+            "hints": [
+                "The interface promises that every Sellable has price().",
+                "Use an enhanced for loop with Sellable as the element type. The method does not need to know whether it is a gem or a potion."
+            ],
+            "sections": [
+                {
+                    "title": "A contract independent of class ancestry",
+                    "text": "An interface can define methods without specifying how they work. Implementing classes provide the behavior. The method declarations in this simple interface are implicitly public and abstract, so the implementing methods must be public.",
+                    "code": "interface Chargeable { int charge(); }\nclass Crystal implements Chargeable {\n    @Override public int charge() { return 4; }\n}",
+                    "question": "Could an unrelated class also implement Chargeable?"
+                },
+                {
+                    "title": "Program against the contract",
+                    "text": "A method accepting a Chargeable can call charge on any implementing object. It does not depend on details unique to Crystal. Interfaces are useful for interchangeable implementations, test substitutes and stable boundaries between components."
+                },
+                {
+                    "title": "Interface or superclass?",
+                    "text": "A superclass can share instance state and implementation among closely related types. An interface is especially useful when different types merely share a capability. Java interfaces may also include default and static methods, but this quest focuses on their simplest contract form."
+                }
+            ]
+        },
+        {
+            "id": "16",
+            "chapter": 5,
+            "title": "The Broken Seal",
+            "concept": "Exceptions and validation",
+            "xp": 100,
+            "story": "The vault reads numeric seal codes from text. Some inscriptions are damaged, and the vault must reject them without crashing.",
+            "lesson": "An exception interrupts normal control flow. A try block contains an operation that may fail; a catch block handles a specified exception type. Catch only the failures you know how to handle, and keep normal validation separate from exceptional control flow.",
+            "task": "Implement parseSeal. Return the parsed integer for nonnegative values, or -1 if parsing fails or the value is negative. Inputs are non-null. Use Integer.parseInt and catch NumberFormatException.",
+            "starter": "public class Main {\n    public static int parseSeal(String text) {\n        // Your code here\n        return -1;\n    }\n}",
+            "example": "parseSeal(\"42\") → 42\nparseSeal(\"broken\") → -1",
+            "run": "System.out.println(Main.parseSeal(\"42\"));System.out.println(Main.parseSeal(\"broken\"));",
+            "tests": [
+                ["Valid", "Main.parseSeal(\"42\")==42"],
+                ["Zero", "Main.parseSeal(\"0\")==0"],
+                ["Negative", "Main.parseSeal(\"-4\")==-1"],
+                ["Invalid", "Main.parseSeal(\"broken\")==-1"],
+                ["Overflow", "Main.parseSeal(\"999999999999\")==-1"]
+            ],
+            "hints": [
+                "Integer.parseInt throws NumberFormatException if the text is not a valid int.",
+                "Put the parsing operation inside try, check the resulting number, and return the fallback in the matching catch."
+            ],
+            "sections": [
+                {
+                    "title": "What happens when an exception is thrown?",
+                    "text": "An exception transfers control out of the current normal execution path. If a matching catch is found, its body runs. Otherwise the exception propagates to the caller. Runtime exceptions such as NumberFormatException are unchecked: Java does not require callers to catch or declare them.",
+                    "code": "try {\n    int n = Integer.parseInt(\"rune\");\n    System.out.println(n);\n} catch (NumberFormatException e) {\n    System.out.println(\"Not a number\");\n}",
+                    "question": "Does the println inside try execute if parsing fails?"
+                },
+                {
+                    "title": "Validation is still needed",
+                    "text": "Successful parsing only proves that a string represents a valid int. It does not prove that the int is acceptable to the domain. A negative number may parse successfully but violate a requirement. Use normal conditionals to check domain constraints."
+                },
+                {
+                    "title": "Choose specific failure handling",
+                    "text": "Catching Exception broadly can hide bugs unrelated to the operation you intended to handle. Catch NumberFormatException when malformed numeric text is the anticipated problem. A sentinel return value is acceptable when the contract makes it unambiguous, but larger APIs may prefer an explicit result type or exception."
+                }
+            ]
+        }
+    ]
+}

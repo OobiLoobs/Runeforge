@@ -1,0 +1,6 @@
+{
+    "01": "public class Main { public static int runePower(int base,int multiplier){return base*multiplier;} }",
+    "02": "import java.util.ArrayList;\npublic class Main { public static ArrayList<String> collectLoot(ArrayList<String> items){ArrayList<String> loot=new ArrayList<>();for(String item:items)if(!item.isEmpty())loot.add(item);return loot;} }",
+    "03": "import java.util.ArrayList;\nimport java.util.HashMap;\npublic class Main { public static HashMap<String,Integer> buildInventory(ArrayList<String> collectedItems){HashMap<String,Integer> inventory=new HashMap<>();for(String item:collectedItems)inventory.put(item,inventory.getOrDefault(item,0)+1);return inventory;} }",
+    "04": "import java.util.HashMap;\npublic class Main { public static int purchaseItem(HashMap<String,Integer> inventory,String itemName,int price,int playerGold){if(playerGold>=price){inventory.put(itemName,inventory.getOrDefault(itemName,0)+1);return playerGold-price;}return playerGold;} }"
+}
