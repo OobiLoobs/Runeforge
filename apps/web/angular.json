@@ -1,44 +1,44 @@
 {
-  "version": 1,
-  "projects": {
-    "web": {
-      "projectType": "application",
-      "root": "",
-      "sourceRoot": "src",
-      "architect": {
-        "build": {
-          "builder": "@angular/build:application",
-          "options": {
-            "browser": "src/main.ts",
-            "index": "src/index.html",
-            "tsConfig": "tsconfig.json",
-            "styles": [
-              "../../node_modules/@fontsource-variable/inter/index.css",
-              "../../node_modules/@fontsource-variable/space-grotesk/index.css",
-              "../../node_modules/@fontsource/jetbrains-mono/400.css",
-              "src/styles.css"
-            ],
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "../../node_modules/monaco-editor/min/vs",
-                "output": "/assets/monaco/vs"
-              },
-              {
-                "glob": "**/*",
-                "input": "src/assets",
-                "output": "/assets"
-              }
-            ]
-          }
-        },
-        "serve": {
-          "builder": "@angular/build:dev-server",
-          "options": {
-            "buildTarget": "web:build"
-          }
+    "version": 1,
+    "projects": {
+        "web": {
+            "projectType": "application",
+            "root": "",
+            "sourceRoot": "src",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "src/main.ts",
+                        "index": "src/index.html",
+                        "tsConfig": "tsconfig.json",
+                        "styles": [
+                            "../../node_modules/@fontsource-variable/inter/index.css",
+                            "../../node_modules/@fontsource-variable/space-grotesk/index.css",
+                            "../../node_modules/@fontsource/jetbrains-mono/400.css",
+                            "src/styles.css"
+                        ],
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "../../node_modules/monaco-editor/min/vs",
+                                "output": "/assets/monaco/vs"
+                            },
+                            {
+                                "glob": "**/*",
+                                "input": "src/assets",
+                                "output": "/assets"
+                            }
+                        ]
+                    }
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "buildTarget": "web:build"
+                    }
+                }
+            }
         }
-      }
     }
-  }
 }

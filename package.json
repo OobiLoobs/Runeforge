@@ -1,20 +1,26 @@
 {
-  "name": "forgotten-realm",
-  "version": "0.2.0",
-  "private": true,
-  "workspaces": [
-    "apps/web",
-    "apps/api"
-  ],
-  "scripts": {
-    "dev": "concurrently -k -n API,WEB \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
-    "build": "npm run build -w apps/api && npm run build -w apps/web",
-    "setup:java": "bash scripts/setup-java.sh"
-  },
-  "devDependencies": {
-    "concurrently": "^9.1.2"
-  },
-  "engines": {
-    "node": ">=22.12.0"
-  }
+    "name": "runeforge",
+    "version": "0.2.1",
+    "private": true,
+    "workspaces": [
+        "apps/web",
+        "apps/api"
+    ],
+    "scripts": {
+        "dev": "concurrently -k -n API,WEB \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
+        "build": "npm run build -w apps/api && npm run build -w apps/web",
+        "setup:java": "bash scripts/setup-java.sh",
+        "dev:test": "REALM_PROFILE=developer npm run dev",
+        "verify:course": "tsx scripts/verify-course.ts",
+        "verify:state": "node scripts/verify-state.cjs",
+        "format": "prettier --write .",
+        "format:check": "prettier --check ."
+    },
+    "devDependencies": {
+        "concurrently": "^9.1.2",
+        "prettier": "3.10.1"
+    },
+    "engines": {
+        "node": ">=22.12.0"
+    }
 }
