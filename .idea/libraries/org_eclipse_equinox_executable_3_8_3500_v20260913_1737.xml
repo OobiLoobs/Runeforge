@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="org.eclipse.equinox.executable_3.8.3500.v20260913-1737">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/features/org.eclipse.equinox.executable_3.8.3500.v20260913-1737.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

@@ -1,0 +1,53 @@
+<component name="libraryTable">
+  <library name="jars">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-resolver-transport-file-1.9.27.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/plexus-interpolation-1.29.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/plexus-sec-dispatcher-2.0.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-embedder-3.9.16.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-plugin-api-3.9.16.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-resolver-api-1.9.27.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/plexus-component-annotations-2.2.0.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-compat-3.9.16.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/jansi-2.4.3.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-resolver-connector-basic-1.9.27.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/plexus-classworlds-2.11.0.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/plexus-build-api-0.0.7.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-resolver-impl-1.9.27.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-model-3.9.16.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/plexus-utils-3.6.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-resolver-transport-http-1.9.27.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/httpclient-4.5.14.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/wagon-http-3.5.3.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-resolver-spi-1.9.27.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/jcl-over-slf4j-2.0.18.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-resolver-provider-3.9.16.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-shared-utils-3.4.2.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-core-3.9.16.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-model-builder-3.9.16.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-settings-3.9.16.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-resolver-named-locks-1.9.27.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-resolver-util-1.9.27.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/plexus-cipher-2.0.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/wagon-file-3.5.3.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-settings-builder-3.9.16.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-builder-support-3.9.16.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-repository-metadata-3.9.16.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/wagon-http-shared-3.5.3.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/guice-5.1.0-classes.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/error_prone_annotations-2.41.0.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/asm-9.9.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/gson-2.13.2.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/plexus-build-api-1.2.0.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-resolver-transport-wagon-1.9.27.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/wagon-provider-api-3.5.3.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/org.eclipse.sisu.plexus-1.0.0.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/org.eclipse.sisu.inject-1.0.0.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/aopalliance-1.0.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/httpcore-4.4.16.jar!/" />
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/66/0/.cp/jars/maven-artifact-3.9.16.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

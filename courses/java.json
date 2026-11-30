@@ -1,0 +1,241 @@
+{
+  "chapters": [
+    {
+      "id": 1,
+      "title": "Fundamentals",
+      "description": "Awaken the first runes."
+    },
+    {
+      "id": 2,
+      "title": "Adventurer’s Inventory",
+      "description": "Master collections and trade."
+    },
+    {
+      "id": 3,
+      "title": "Adventurers",
+      "description": "Classes, objects and encapsulation."
+    },
+    {
+      "id": 4,
+      "title": "Combat",
+      "description": "Inheritance and polymorphism."
+    },
+    {
+      "id": 5,
+      "title": "Merchant’s Guild",
+      "description": "Interfaces and larger systems."
+    },
+    {
+      "id": 6,
+      "title": "Dungeon",
+      "description": "Combine your skills in a larger adventure."
+    }
+  ],
+  "quests": [
+    {
+      "id": "01",
+      "chapter": 1,
+      "title": "The First Spark",
+      "concept": "Methods & arithmetic",
+      "xp": 100,
+      "story": "A forgotten shrine awakens. Calculate the power of its first rune.",
+      "lesson": "A method accepts parameters and returns a value. An int represents a whole number. Use arithmetic to calculate the result, then return it.",
+      "task": "Implement runePower. Return base multiplied by multiplier.",
+      "starter": "public class Main {\n    public static int runePower(int base, int multiplier) {\n        // Your code here\n        return 0;\n    }\n}",
+      "example": "runePower(4, 3) → 12",
+      "run": "System.out.println(Main.runePower(4, 3));",
+      "tests": [
+        [
+          "Ordinary rune",
+          "Main.runePower(4,3)==12"
+        ],
+        [
+          "Zero power",
+          "Main.runePower(0,7)==0"
+        ],
+        [
+          "Negative base",
+          "Main.runePower(-2,3)==-6"
+        ]
+      ],
+      "hints": [
+        "Which arithmetic operator multiplies two values?",
+        "Return an expression using both parameters."
+      ],
+      "sections": [
+        {
+          "title": "What a method actually does",
+          "text": "A method is a named operation. Parameters are inputs local to that operation; the return type is a promise about what the caller receives. Calling a method transfers execution to its body, then returns the result to the caller.",
+          "code": "static int doubleValue(int value) {\n    return value + value;\n}\n// doubleValue(6) evaluates to 12",
+          "question": "What would happen if the method declared int but returned a String?"
+        },
+        {
+          "title": "Reading the signature",
+          "text": "public controls access, static means the method belongs to the class rather than an individual object, and int is the return type. You do not need to create a Main object to call the static method. The names base and multiplier represent the values supplied by the caller.",
+          "question": "Which parts of the signature describe input, and which describe output?"
+        },
+        {
+          "title": "Expressions and return",
+          "text": "Arithmetic expressions evaluate to values. A return statement ends the method and sends that value back. Printing a value is not the same as returning it.",
+          "code": "int total = 8 + 3;\nSystem.out.println(total);\n// Printing does not return total.",
+          "question": "Why should a test be able to call your method without reading console output?"
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "chapter": 2,
+      "title": "The Spoils of Battle",
+      "concept": "ArrayList",
+      "xp": 100,
+      "story": "Recover the supplies scattered across the battlefield.",
+      "lesson": "An ArrayList is a resizable ordered collection. The enhanced for loop visits each element. Use add to append an element to a list.",
+      "task": "Return a new ArrayList containing only items whose names are not empty. Preserve order and duplicates.",
+      "starter": "import java.util.ArrayList;\n\npublic class Main {\n    public static ArrayList<String> collectLoot(ArrayList<String> items) {\n        ArrayList<String> loot = new ArrayList<>();\n        // Your code here\n        return loot;\n    }\n}",
+      "example": "[\"sword\", \"\", \"potion\"] → [\"sword\", \"potion\"]",
+      "run": "System.out.println(Main.collectLoot(new java.util.ArrayList<>(java.util.List.of(\"sword\", \"\", \"potion\"))));",
+      "tests": [
+        [
+          "Filters empty names",
+          "Main.collectLoot(new java.util.ArrayList<>(java.util.List.of(\"sword\",\"\",\"potion\"))).equals(java.util.List.of(\"sword\",\"potion\"))"
+        ],
+        [
+          "Empty input",
+          "Main.collectLoot(new java.util.ArrayList<>()).isEmpty()"
+        ],
+        [
+          "Preserves duplicates",
+          "Main.collectLoot(new java.util.ArrayList<>(java.util.List.of(\"ore\",\"ore\"))).equals(java.util.List.of(\"ore\",\"ore\"))"
+        ]
+      ],
+      "hints": [
+        "Think about visiting every item in the input.",
+        "String.isEmpty() tells you whether a string has zero characters."
+      ],
+      "sections": [
+        {
+          "title": "Why use an ArrayList?",
+          "text": "An array has a fixed length once created. An ArrayList grows as elements are added. Its generic type tells Java which kind of object it contains. ArrayList<String> is a list of strings, not a list of arbitrary values.",
+          "code": "ArrayList<String> supplies = new ArrayList<>();\nsupplies.add(\"torch\");\nsupplies.add(\"rope\");\nSystem.out.println(supplies.get(0)); // torch"
+        },
+        {
+          "title": "Visiting each element",
+          "text": "An enhanced for loop assigns each element to a local variable in turn. It is useful when you need the element itself rather than its index.",
+          "code": "for (String supply : supplies) {\n    System.out.println(supply);\n}",
+          "question": "If supplies is empty, how many times does the loop body execute?"
+        },
+        {
+          "title": "Filtering into a new collection",
+          "text": "Filtering means retaining elements that satisfy a condition. Building a new list preserves the original input. The method String.isEmpty() tests whether a string has zero characters; a string containing a space is not empty. The ! operator negates a boolean.",
+          "code": "if (!\"torch\".isEmpty()) {\n    System.out.println(\"Usable supply\");\n}",
+          "question": "If two identical names satisfy a filter, should both survive? Why?"
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "chapter": 2,
+      "title": "Stack the Spoils",
+      "concept": "HashMap",
+      "xp": 100,
+      "story": "The adventurer’s pack is overflowing. Organize identical items into stacks.",
+      "lesson": "A HashMap associates keys with values. Here the key is an item name and the value is its quantity. put associates a value with a key, replacing any previous value. get retrieves a value.",
+      "task": "Build an inventory mapping each collected item to the number of times it appears.",
+      "starter": "import java.util.ArrayList;\nimport java.util.HashMap;\n\npublic class Main {\n    public static HashMap<String, Integer> buildInventory(ArrayList<String> collectedItems) {\n        HashMap<String, Integer> inventory = new HashMap<>();\n        // Your code here\n        return inventory;\n    }\n}",
+      "example": "[\"ore\", \"potion\", \"ore\"] → {ore=2, potion=1}",
+      "run": "System.out.println(Main.buildInventory(new java.util.ArrayList<>(java.util.List.of(\"ore\",\"potion\",\"ore\"))));",
+      "tests": [
+        [
+          "Empty collection",
+          "Main.buildInventory(new java.util.ArrayList<>()).isEmpty()"
+        ],
+        [
+          "Single item",
+          "Main.buildInventory(new java.util.ArrayList<>(java.util.List.of(\"ore\"))).equals(java.util.Map.of(\"ore\",1))"
+        ],
+        [
+          "Duplicate quantities",
+          "Main.buildInventory(new java.util.ArrayList<>(java.util.List.of(\"ore\",\"potion\",\"ore\"))).equals(java.util.Map.of(\"ore\",2,\"potion\",1))"
+        ]
+      ],
+      "hints": [
+        "What should happen when a key already exists?",
+        "Consider containsKey and get, or getOrDefault."
+      ],
+      "sections": [
+        {
+          "title": "Why a map instead of a list?",
+          "text": "A list stores individual elements in order. A map associates a unique key with a value. A key can represent an item name and its value can represent quantity. HashMap does not guarantee iteration order.",
+          "code": "HashMap<String, Integer> prices = new HashMap<>();\nprices.put(\"torch\", 4);\nprices.put(\"rope\", 8);\nSystem.out.println(prices.get(\"torch\")); // 4",
+          "question": "If the same key is inserted twice, does the map gain another entry?"
+        },
+        {
+          "title": "Generics and boxed values",
+          "text": "HashMap<String, Integer> declares a String key and Integer value. Generic arguments must be reference types, so int is represented by Integer. Java automatically boxes and unboxes values in many expressions.",
+          "code": "prices.put(\"torch\", 5);\nint cost = prices.get(\"torch\");",
+          "question": "What could go wrong if you unbox the result of get for a missing key?"
+        },
+        {
+          "title": "Reading and updating state",
+          "text": "put replaces an existing value; it does not automatically increment it. containsKey tells you whether a key exists. getOrDefault retrieves a value or a fallback if the key is missing.",
+          "code": "int cost = prices.getOrDefault(\"lantern\", 0);\nboolean known = prices.containsKey(\"rope\");",
+          "question": "Trace the inventory for ore, potion, ore. What should change at each step?"
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "chapter": 2,
+      "title": "The Traveling Merchant",
+      "concept": "HashMap & conditionals",
+      "xp": 100,
+      "story": "A traveling merchant offers supplies for your next expedition. Spend your gold wisely.",
+      "lesson": "A conditional lets you choose whether to execute a block. A HashMap passed into a method can be modified by that method. The returned int can represent the remaining gold.",
+      "task": "Implement purchaseItem. If the player can afford the item, increment its quantity in inventory and return the remaining gold. Otherwise leave inventory and gold unchanged. Assume nonnegative prices and gold.",
+      "starter": "import java.util.HashMap;\n\npublic class Main {\n    public static int purchaseItem(HashMap<String, Integer> inventory, String itemName, int price, int playerGold) {\n        // Your code here\n        return playerGold;\n    }\n}",
+      "example": "With 20 gold, buy a potion for 8 → 12 gold and one additional potion.",
+      "run": "var inventory = new java.util.HashMap<String,Integer>(); System.out.println(Main.purchaseItem(inventory,\"potion\",8,20)); System.out.println(inventory);",
+      "tests": [
+        [
+          "Affordable purchase",
+          "checkPurchase(20,8,12,0,1)"
+        ],
+        [
+          "Insufficient gold",
+          "checkPurchase(3,8,3,1,1)"
+        ],
+        [
+          "Exact gold",
+          "checkPurchase(8,8,0,2,3)"
+        ],
+        [
+          "Existing stack",
+          "checkPurchase(20,8,12,2,3)"
+        ]
+      ],
+      "hints": [
+        "Check affordability before changing anything.",
+        "If the purchase is affordable, think about the existing quantity and the gold you must return."
+      ],
+      "sections": [
+        {
+          "title": "Conditions as business rules",
+          "text": "A conditional expresses when an action is allowed. Test the rule before changing state. A comparison using >= includes equality, which matters when a player has exactly enough gold.",
+          "code": "int energy = 10;\nif (energy >= 4) {\n    System.out.println(\"Enough energy\");\n}",
+          "question": "Why might > be incorrect for a purchase rule?"
+        },
+        {
+          "title": "Objects passed into methods",
+          "text": "Java passes arguments by value. For a HashMap, that value is a reference to an object. The method can mutate the same map the caller sees. Reassigning a local parameter does not replace the caller’s variable.",
+          "code": "static void renamePrice(HashMap<String, Integer> prices) {\n    prices.put(\"torch\", 7);\n}",
+          "question": "How is updating the map different from returning a new int?"
+        },
+        {
+          "title": "Reasoning about state transitions",
+          "text": "The purchase has two outputs: the changed inventory and the returned gold. For an unaffordable item neither should change. Think about boundary cases before writing code: exactly enough gold, an item already present, or an item absent.",
+          "question": "What should remain true about inventory if the player cannot afford the item?"
+        }
+      ]
+    }
+  ]
+}

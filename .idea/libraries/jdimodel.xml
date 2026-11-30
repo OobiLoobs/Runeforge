@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="jdimodel">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/.tools/jdtls/config_mac_arm/org.eclipse.osgi/53/0/.cp/jdimodel.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
