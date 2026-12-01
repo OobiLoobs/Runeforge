@@ -356,9 +356,13 @@
                             >
                                 {{mentorBusy()?'Working…':'Ask local AI
                                 mentor'}}</button
-                            >@if(mentor()){
-                            <p>{{mentor()}}</p>
-                            <small>{{mentorMode()}}</small>}
+                            >@if (mentor()) {
+                            <div
+                                class="mentor-response"
+                                [innerHTML]="mentorHtml()"
+                            ></div>
+                            <small>{{ mentorMode() }}</small>
+                            }
                         </div>
                         }@else{<small class="hint-count"
                             >Local AI is optional; see the setup guide.</small
