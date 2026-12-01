@@ -1,3 +1,4 @@
+import { MentorChat } from "./mentor-chat";
 import {
     Component,
     signal,
@@ -10,7 +11,7 @@ import {
 } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { FormsModule } from "@angular/forms";
-import { marked } from "marked";
+
 interface Quest {
     id: string;
     chapter: number;
@@ -84,10 +85,104 @@ async function api<T>(path: string, body?: unknown): Promise<T> {
 @Component({
     selector: "realm-app",
     standalone: true,
-    imports: [FormsModule],
+    imports: [MentorChat, FormsModule],
     templateUrl: "./app.html",
 })
 class App implements OnInit, AfterViewChecked, OnDestroy {
+    lessonCollapsed = signal(false);
+    mentorRevision = signal(0);
+    workspaceTab = signal<"lesson" | "mentor">("lesson");
+    split = signal(38);
+    private resultCode = signal<string | null>(null);
+    mentorResults = computed(() =>
+        this.result() && this.resultCode() === this.code()
+            ? JSON.stringify({
+                  ok: this.result()!.ok,
+                  phase: this.result()!.phase,
+                  output: this.result()!.output,
+                  tests: this.result()!.tests,
+              })
+            : "",
+    );
+    private layoutLoaded = false;
+    private restoreWorkspaceLayout() {
+        if (this.layoutLoaded) return;
+        this.layoutLoaded = true;
+        try {
+            const data = JSON.parse(
+                localStorage.getItem("runeforge.workspace.v1") ?? "{}",
+            );
+            if (typeof data.split === "number" && Number.isFinite(data.split))
+                this.split.set(Math.max(25, Math.min(70, data.split)));
+            if (typeof data.collapsed === "boolean")
+                this.lessonCollapsed.set(data.collapsed);
+        } catch {
+            /* optional preference */
+        }
+    }
+    private saveWorkspaceLayout() {
+        try {
+            localStorage.setItem(
+                "runeforge.workspace.v1",
+                JSON.stringify({
+                    split: this.split(),
+                    collapsed: this.lessonCollapsed(),
+                }),
+            );
+        } catch {
+            /* optional preference */
+        }
+    }
+    toggleLesson() {
+        this.lessonCollapsed.update((v) => !v);
+        this.saveWorkspaceLayout();
+    }
+    selectWorkspaceTab(tab: "lesson" | "mentor") {
+        this.workspaceTab.set(tab);
+        if (this.lessonCollapsed()) {
+            this.lessonCollapsed.set(false);
+            this.saveWorkspaceLayout();
+        }
+    }
+    startResize(event: PointerEvent) {
+        if (event.button !== 0) return;
+        const target = event.currentTarget as HTMLElement;
+        target.setPointerCapture(event.pointerId);
+        event.preventDefault();
+    }
+    moveResize(event: PointerEvent) {
+        const target = event.currentTarget as HTMLElement;
+        if (!target.hasPointerCapture(event.pointerId)) return;
+        const rect = target.parentElement?.getBoundingClientRect();
+        if (rect && rect.width > 0)
+            this.split.set(
+                Math.max(
+                    25,
+                    Math.min(
+                        70,
+                        ((event.clientX - rect.left) / rect.width) * 100,
+                    ),
+                ),
+            );
+    }
+    endResize(event: PointerEvent) {
+        const target = event.currentTarget as HTMLElement;
+        if (target.hasPointerCapture(event.pointerId))
+            target.releasePointerCapture(event.pointerId);
+        this.saveWorkspaceLayout();
+    }
+    resizeKey(event: KeyboardEvent) {
+        let value = this.split();
+        if (event.key === "ArrowLeft") value -= 3;
+        else if (event.key === "ArrowRight") value += 3;
+        else if (event.key === "Home") value = 25;
+        else if (event.key === "End") value = 70;
+        else return;
+        event.preventDefault();
+        this.split.set(Math.max(25, Math.min(70, value)));
+        this.saveWorkspaceLayout();
+    }
+
     page = signal("home");
     quests = signal<Quest[]>([]);
     chapters = signal<Chapter[]>([]);
@@ -99,15 +194,7 @@ class App implements OnInit, AfterViewChecked, OnDestroy {
     busy = signal(false);
     error = signal("");
     saved = signal("");
-    mentor = signal("");
-    mentorHtml = computed(() =>
-        marked.parse(this.mentor(), {
-            async: false,
-            gfm: true,
-            breaks: true,
-        }),
-    );
-    mentorMode = signal("");
+
     profile = signal("learner");
     aiEnabled = signal(false);
     codexQuery = signal("");
@@ -212,6 +299,7 @@ class App implements OnInit, AfterViewChecked, OnDestroy {
         () => this.busy() || this.mentorBusy() || this.switching(),
     );
     async ngOnInit() {
+        this.restoreWorkspaceLayout();
         try {
             const [c, p] = await Promise.all([
                 api<{ quests: Quest[]; chapters: Chapter[] }>("course"),
@@ -282,10 +370,10 @@ class App implements OnInit, AfterViewChecked, OnDestroy {
             if (!(await this.flush())) return;
             this.disposeEditor();
             this.selected.set(q);
+            this.workspaceTab.set("lesson");
             this.code.set(this.progress()[q.id]?.code ?? q.starter);
             this.result.set(null);
-            this.mentor.set("");
-            this.mentorMode.set("");
+
             this.saved.set("");
             this.error.set("");
             this.fallback.set(false);
@@ -662,6 +750,7 @@ class App implements OnInit, AfterViewChecked, OnDestroy {
                 submit,
             });
             this.result.set(r);
+            this.resultCode.set(this.code());
             this.progress.set(r.progress);
             this.saved.set("Saved locally");
             if (submit && r.ok && !wasComplete)
@@ -677,23 +766,7 @@ class App implements OnInit, AfterViewChecked, OnDestroy {
             this.editor?.updateOptions({ readOnly: false });
         }
     }
-    async askAI() {
-        const q = this.selected();
-        if (!q || this.locked()) return;
-        this.mentorBusy.set(true);
-        try {
-            const r = await api<{ text: string; mode: string }>(
-                "quests/" + q.id + "/mentor",
-                { code: this.code(), results: JSON.stringify(this.result()) },
-            );
-            this.mentor.set(r.text);
-            this.mentorMode.set(r.mode);
-        } catch (e) {
-            this.error.set(String(e));
-        } finally {
-            this.mentorBusy.set(false);
-        }
-    }
+
     async ask() {
         const q = this.selected();
         if (!q || this.locked() || this.hintsExhausted()) return;
@@ -787,8 +860,8 @@ class App implements OnInit, AfterViewChecked, OnDestroy {
                 this.code.set(r.progress[current.id]?.code ?? current.starter);
                 this.saved.set("");
                 this.result.set(null);
-                this.mentor.set("");
-                this.mentorMode.set("");
+                this.mentorRevision.update((v) => v + 1);
+
                 this.mountEditor();
             }
             if (action === "complete" && q && !wasComplete) {

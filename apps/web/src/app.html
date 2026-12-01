@@ -299,76 +299,126 @@
                     >
                 </div>
             </div>
-            <div class="work-grid">
-                <section class="panel lesson">
-                    <div class="eyebrow">THE STORY</div>
-                    <p class="story">{{q.story}}</p>
-                    <h2>Learn</h2>
-                    <p>{{q.lesson}}</p>
-                    @for(section of (q.sections ?? []);track section.title){
-                    <div class="lesson-section">
-                        <h3>{{section.title}}</h3>
-                        <p>{{section.text}}</p>
-                        @if(section.code){
-                        <pre class="example">{{section.code}}</pre>
-                        }@if(section.question){
-                        <p class="reflection">
-                            <strong>Think about it</strong
-                            ><br />{{section.question}}
-                        </p>
-                        }
-                    </div>
-                    }
-                    <h2>Your assignment</h2>
-                    <p>{{q.task}}</p>
-                    <pre class="example">{{q.example}}</pre>
-                    <div class="mentor">
-                        <div class="eyebrow">✦ THE MENTOR</div>
-                        <p>
-                            Stuck? Ask for a nudge without revealing the answer.
-                        </p>
-                        <ol class="hint-list">
-                            @for(h of revealedHints();track $index){
-                            <li>
-                                <small>HINT {{$index+1}}</small>
-                                <p>{{h}}</p>
-                            </li>
-                            }
-                        </ol>
-                        <button
-                            class="secondary hint-button"
-                            (click)="ask()"
-                            [disabled]="locked()||hintsExhausted()"
-                        >
-                            {{hintsExhausted()?'All hints
-                            revealed':mentorBusy()?'Loading…':'Reveal next
-                            hint'}}</button
-                        ><small class="hint-count" aria-live="polite"
-                            >{{revealedHints().length}} / {{q.hints.length}}
-                            hints revealed. @if(hintsExhausted()){No more
-                            authored hints for this quest.}</small
-                        >@if(aiEnabled()){
-                        <div class="ai-feedback">
-                            <button
-                                class="secondary"
-                                (click)="askAI()"
-                                [disabled]="locked()"
-                            >
-                                {{mentorBusy()?'Working…':'Ask local AI
-                                mentor'}}</button
-                            >@if (mentor()) {
-                            <div
-                                class="mentor-response"
-                                [innerHTML]="mentorHtml()"
-                            ></div>
-                            <small>{{ mentorMode() }}</small>
+            <div class="workspace-tabs" aria-label="Workspace tools">
+                <button
+                    [attr.aria-pressed]="!lessonCollapsed() && workspaceTab() === 'lesson'"
+                    (click)="selectWorkspaceTab('lesson')"
+                >
+                    Lesson &amp; hints
+                </button>
+                <button
+                    [attr.aria-pressed]="!lessonCollapsed() && workspaceTab() === 'mentor'"
+                    (click)="selectWorkspaceTab('mentor')"
+                >
+                    The Mentor
+                </button>
+                <button
+                    class="workspace-collapse"
+                    [attr.aria-expanded]="!lessonCollapsed()"
+                    aria-controls="quest-side-panel"
+                    (click)="toggleLesson()"
+                >
+                    {{ lessonCollapsed() ? 'Show side panel' : 'Hide side panel'
+                    }}
+                </button>
+            </div>
+            <div
+                class="work-grid mentor-workspace"
+                [class.lesson-collapsed]="lessonCollapsed()"
+                [style.--lesson-width]="split()+'%'"
+            >
+                <section
+                    id="quest-side-panel"
+                    class="panel lesson"
+                    [hidden]="lessonCollapsed()"
+                    [class.chat-active]="workspaceTab() === 'mentor'"
+                >
+                    <div [hidden]="workspaceTab() !== 'lesson'">
+                        <div class="eyebrow">THE STORY</div>
+                        <p class="story">{{q.story}}</p>
+                        <h2>Learn</h2>
+                        <p>{{q.lesson}}</p>
+                        @for(section of (q.sections ?? []);track section.title){
+                        <div class="lesson-section">
+                            <h3>{{section.title}}</h3>
+                            <p>{{section.text}}</p>
+                            @if(section.code){
+                            <pre class="example">{{section.code}}</pre>
+                            }@if(section.question){
+                            <p class="reflection">
+                                <strong>Think about it</strong
+                                ><br />{{section.question}}
+                            </p>
                             }
                         </div>
-                        }@else{<small class="hint-count"
-                            >Local AI is optional; see the setup guide.</small
-                        >}
+                        }
+                        <h2>Your assignment</h2>
+                        <p>{{q.task}}</p>
+                        <pre class="example">{{q.example}}</pre>
+                        <div class="mentor">
+                            <div class="eyebrow">AUTHORED HINTS</div>
+                            <p>
+                                Reveal a curated nudge, or open The Mentor for a
+                                conversation.
+                            </p>
+                            <ol class="hint-list">
+                                @for(h of revealedHints();track $index){
+                                <li>
+                                    <small>HINT {{$index+1}}</small>
+                                    <p>{{h}}</p>
+                                </li>
+                                }
+                            </ol>
+                            <button
+                                class="secondary hint-button"
+                                (click)="ask()"
+                                [disabled]="locked()||hintsExhausted()"
+                            >
+                                {{hintsExhausted()?'All hints revealed':'Reveal
+                                next hint'}}
+                            </button>
+                            <small class="hint-count" aria-live="polite"
+                                >{{revealedHints().length}} / {{q.hints.length}}
+                                hints revealed. @if(hintsExhausted()){No more
+                                authored hints for this quest.}</small
+                            >
+                            <button
+                                class="quiet"
+                                (click)="selectWorkspaceTab('mentor')"
+                            >
+                                Open The Mentor →
+                            </button>
+                        </div>
                     </div>
+                    @for(activeQuest of [q.id + ':' + mentorRevision()];track
+                    activeQuest){<realm-mentor-chat
+                        [hidden]="workspaceTab() !== 'mentor'"
+                        [questId]="q.id"
+                        [visible]="workspaceTab() === 'mentor' && !lessonCollapsed()"
+                        [code]="code()"
+                        [results]="mentorResults()"
+                        [enabled]="aiEnabled()"
+                        [locked]="locked()"
+                        (working)="mentorBusy.set($event)"
+                    ></realm-mentor-chat
+                    >}
                 </section>
+                <div
+                    class="workspace-divider"
+                    [hidden]="lessonCollapsed()"
+                    role="separator"
+                    tabindex="0"
+                    aria-label="Resize lesson and editor columns"
+                    aria-orientation="vertical"
+                    [attr.aria-valuemin]="25"
+                    [attr.aria-valuemax]="70"
+                    [attr.aria-valuenow]="split()"
+                    (pointerdown)="startResize($event)"
+                    (pointermove)="moveResize($event)"
+                    (pointerup)="endResize($event)"
+                    (pointercancel)="endResize($event)"
+                    (keydown)="resizeKey($event)"
+                ></div>
                 <section class="panel code-panel">
                     <div class="editor-top">
                         <span>◈ Main.java</span

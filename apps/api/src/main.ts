@@ -1,3 +1,15 @@
+import { randomUUID } from "node:crypto";
+import {
+    MentorThread,
+    MentorMessage,
+    MentorMode,
+    MentorContext,
+    emptyThread,
+    appendTurn,
+    publicThread,
+    generateMentor,
+} from "./mentor";
+const mentorPending = new Set<string>();
 import "reflect-metadata";
 import {
     Body,
@@ -16,7 +28,7 @@ import { Pool } from "pg";
 import { execute, Quest } from "./runner";
 import { JavaLanguageServer } from "./java-ls";
 import { loadCourse } from "./course";
-import { MENTOR_SYSTEM_PROMPT } from "./mentor-prompt";
+
 const root = resolve(__dirname, "../../..");
 const javaLS = new JavaLanguageServer(
     process.env.JDTLS_HOME ?? resolve(root, ".tools/jdtls"),
@@ -28,7 +40,10 @@ type Progress = {
     updatedAt: string;
     hintsRevealed?: number;
 };
-type State = { progress: Record<string, Progress> };
+type State = {
+    progress: Record<string, Progress>;
+    mentorThreads?: Record<string, MentorThread>;
+};
 let course: {
     chapters: { id: number; title: string; description: string }[];
     quests: Quest[];
@@ -123,7 +138,7 @@ class RealmController implements OnModuleDestroy {
     }
     @Get("progress") getProgress() {
         return {
-            ...state,
+            progress: state.progress,
             storage: pool ? "PostgreSQL" : "Local file",
             profile: developer ? "developer" : "learner",
             aiEnabled,
@@ -180,64 +195,135 @@ class RealmController implements OnModuleDestroy {
         });
         return { progress: state.progress };
     }
+    @Get("quests/:id/mentor") mentorHistory(@Param("id") id: string) {
+        quest(id);
+        return publicThread(state.mentorThreads?.[id] ?? emptyThread());
+    }
+    @Post("quests/:id/mentor/clear") async clearMentor(
+        @Param("id") id: string,
+    ) {
+        quest(id);
+        if (mentorPending.has(id))
+            throw new BadRequestException("Mentor response in progress");
+        mentorPending.add(id);
+        try {
+            await update(() => {
+                if (state.mentorThreads) delete state.mentorThreads[id];
+            });
+            return publicThread(emptyThread());
+        } finally {
+            mentorPending.delete(id);
+        }
+    }
     @Post("quests/:id/mentor") async mentor(
         @Param("id") id: string,
         @Body() body: any,
     ) {
         const q = quest(id),
-            code = source(body);
-        const model = process.env.REALM_MODEL;
+            code = source(body),
+            model = process.env.REALM_MODEL;
         if (!model) throw new BadRequestException("Local AI is not configured");
-        try {
-            const response = await fetch("http://127.0.0.1:11434/api/chat", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                signal: AbortSignal.timeout(90000),
-                body: JSON.stringify({
-                    model,
-                    stream: false,
-                    messages: [
-                        {
-                            role: "system",
-                            content: MENTOR_SYSTEM_PROMPT,
-                        },
-                        {
-                            role: "user",
-                            content: JSON.stringify({
-                                quest: q.title,
-                                lesson: q.lesson,
-                                sections: q.sections,
-                                task: q.task,
-                                code,
-                                hints: q.hints.slice(
-                                    0,
-                                    state.progress[id]?.hintsRevealed ?? 0,
-                                ),
-                                results: String(body.results ?? "").slice(
-                                    0,
-                                    4000,
-                                ),
-                            }),
-                        },
-                    ],
-                }),
-            });
-            if (!response.ok) throw Error("Model unavailable");
-            const data: any = await response.json();
-            if (!data.message?.content) throw Error("Empty reply");
-            return { text: data.message.content, mode: "Local AI" };
-        } catch {
+        if (code.length > 12000)
             throw new BadRequestException(
-                "Local AI unavailable. Check that Ollama is running and the configured model is installed.",
+                "Code is too long for the mentor context (12,000 characters)",
             );
+        const mode: MentorMode = body.mode ?? "hint";
+        if (!["hint", "question", "solution"].includes(mode))
+            throw new BadRequestException("Invalid mentor mode");
+        if (mode === "solution" && body.confirmSolution !== true)
+            throw new BadRequestException(
+                "Explicit solution confirmation required",
+            );
+        const question =
+            typeof body.question === "string" ? body.question.trim() : "";
+        if (question.length > 2000 || (mode === "question" && !question))
+            throw new BadRequestException(
+                "Enter a question of 1–2,000 characters",
+            );
+        if (mentorPending.size)
+            throw new BadRequestException("Another mentor request is running");
+        mentorPending.add(id);
+        try {
+            const thread = state.mentorThreads?.[id] ?? emptyThread();
+            const context: MentorContext = {
+                quest: q.title,
+                concept: q.concept,
+                task: q.task,
+                lesson: q.lesson,
+                sections: q.sections,
+                code,
+                hints: q.hints.slice(0, state.progress[id]?.hintsRevealed ?? 0),
+                results:
+                    typeof body.results === "string"
+                        ? body.results
+                        : "No matching current-code test snapshot supplied",
+                attempts: state.progress[id]?.attempts ?? 0,
+            };
+            const prompt =
+                question ||
+                (mode === "solution"
+                    ? "Explain a worked solution."
+                    : "Give me a small hint about my current attempt.");
+            let reply: { text: string; guarded: boolean };
+            try {
+                reply = await generateMentor(
+                    model,
+                    thread,
+                    context,
+                    mode,
+                    prompt,
+                    process.env.REALM_MENTOR_REVIEW !== "0",
+                );
+            } catch (e) {
+                console.warn(
+                    "Mentor generation failed:",
+                    e instanceof Error ? e.message : String(e),
+                );
+                throw new BadRequestException(
+                    "Local AI did not return a complete reply. Check Ollama and the configured model, then retry.",
+                );
+            }
+            const timestamp = new Date().toISOString();
+            const user: MentorMessage = {
+                id: randomUUID(),
+                role: "user",
+                content: prompt,
+                mode,
+                createdAt: timestamp,
+            };
+            const assistant: MentorMessage = {
+                id: randomUUID(),
+                role: "assistant",
+                content: reply.text,
+                mode,
+                createdAt: timestamp,
+                guarded: reply.guarded,
+            };
+            await update(() => {
+                (state.mentorThreads ??= {})[id] = appendTurn(
+                    thread,
+                    user,
+                    assistant,
+                    context,
+                );
+            });
+            return {
+                ...publicThread(state.mentorThreads![id]),
+                text: reply.text,
+                mode: "Local AI",
+            };
+        } finally {
+            mentorPending.delete(id);
         }
     }
+
     @Post("developer/action") async devAction(@Body() body: any) {
         if (!developer)
             throw new BadRequestException(
                 "Developer tools are disabled for learner profiles",
             );
-        if (running) throw new BadRequestException("Execution in progress");
+        if (running || mentorPending.size)
+            throw new BadRequestException("Execution in progress");
         const action = body?.action;
         const id = body?.id;
         const actions = [
@@ -260,8 +346,10 @@ class RealmController implements OnModuleDestroy {
         }
         await update(() => {
             if (action === "reset-all") state = { progress: {} };
-            else if (action === "reset") delete state.progress[id];
-            else if (action === "complete") {
+            else if (action === "reset") {
+                delete state.progress[id];
+                if (state.mentorThreads) delete state.mentorThreads[id];
+            } else if (action === "complete") {
                 const p = entry(id);
                 p.completed = true;
                 p.attempts++;

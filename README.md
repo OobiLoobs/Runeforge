@@ -1,3 +1,7 @@
+# Runeforge v0.2.2 — The Mentor’s Guidance
+
+Current release: see [the v0.2.2 mentor and workspace guide](docs/mentor-v0.2.2.md). The instructions below document the earlier v0.2.1 baseline; the former one-shot mentor button is replaced by the Mentor tab.
+
 # Runeforge v0.2.1 — Developer & learning update
 
 A local-first Java learning platform. Angular, TypeScript, NestJS, Monaco, JDK 21, optional PostgreSQL and Ollama. The Twilight Grove palette, Core Rune and approved fonts remain unchanged.
