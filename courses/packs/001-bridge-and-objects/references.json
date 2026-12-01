@@ -1,7 +1,4 @@
 {
-    "05": "public class Main { public static boolean canEnter(int level,boolean hasPermit,boolean guildMember){return (level>=5&&hasPermit)||guildMember;} }",
-    "06": "public class Main {public static int fuelBeforeEmpty(int[] amounts){int total=0;for(int n:amounts){if(n<=0)break;total+=n;}return total;}}",
-    "07": "public class Main {public static boolean matchesPassphrase(String entered,String expected){return entered.strip().equalsIgnoreCase(expected.strip());}}",
     "08": "public class Main {public static class Adventurer {private int xp;public void gainXP(int amount){xp+=amount;}public int getXP(){return xp;}}}",
     "09": "public class Main {public static class Adventurer{private String name;private int level;public Adventurer(String name,int level){this.name=name;this.level=level;}public String getName(){return name;}public int getLevel(){return level;}}}",
     "10": "public class Main {public static class Health {private final int maxHealth;private int health;public Health(int maxHealth){this.maxHealth=maxHealth;health=maxHealth;}public void damage(int amount){health=Math.max(0,health-amount);}public void heal(int amount){health=Math.min(maxHealth,health+amount);}public int getHealth(){return health;}}}",

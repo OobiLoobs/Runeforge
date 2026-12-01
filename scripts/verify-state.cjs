@@ -117,7 +117,7 @@ async function boot(profile, db = false, importFile = false) {
         let learner = await boot("learner");
         assert.equal(learner.getProgress().profile, "learner");
         assert.deepEqual(learner.getProgress().progress, original.progress);
-        assert.equal(learner.getCourse().quests.length, 16);
+        assert.equal(learner.getCourse().quests.length, 49);
         await assert.rejects(
             () => learner.devAction({ action: "reset-all" }),
             /disabled/,
@@ -151,7 +151,7 @@ async function boot(profile, db = false, importFile = false) {
         assert.equal(
             Object.values(dev.getProgress().progress).filter((x) => x.completed)
                 .length,
-            8,
+            Math.floor(dev.getCourse().quests.length / 2),
         );
         await dev.hint("03");
         await dev.devAction({ action: "reset", id: "03" });

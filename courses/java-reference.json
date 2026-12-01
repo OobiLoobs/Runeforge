@@ -2,5 +2,20 @@
     "01": "public class Main { public static int runePower(int base,int multiplier){return base*multiplier;} }",
     "02": "import java.util.ArrayList;\npublic class Main { public static ArrayList<String> collectLoot(ArrayList<String> items){ArrayList<String> loot=new ArrayList<>();for(String item:items)if(!item.isEmpty())loot.add(item);return loot;} }",
     "03": "import java.util.ArrayList;\nimport java.util.HashMap;\npublic class Main { public static HashMap<String,Integer> buildInventory(ArrayList<String> collectedItems){HashMap<String,Integer> inventory=new HashMap<>();for(String item:collectedItems)inventory.put(item,inventory.getOrDefault(item,0)+1);return inventory;} }",
-    "04": "import java.util.HashMap;\npublic class Main { public static int purchaseItem(HashMap<String,Integer> inventory,String itemName,int price,int playerGold){if(playerGold>=price){inventory.put(itemName,inventory.getOrDefault(itemName,0)+1);return playerGold-price;}return playerGold;} }"
+    "04": "import java.util.HashMap;\npublic class Main { public static int purchaseItem(HashMap<String,Integer> inventory,String itemName,int price,int playerGold){if(playerGold>=price){inventory.put(itemName,inventory.getOrDefault(itemName,0)+1);return playerGold-price;}return playerGold;} }",
+    "05": "public class Main { public static boolean canEnter(int level,boolean hasPermit,boolean guildMember){return (level>=5&&hasPermit)||guildMember;} }",
+    "06": "public class Main {public static int fuelBeforeEmpty(int[] amounts){int total=0;for(int n:amounts){if(n<=0)break;total+=n;}return total;}}",
+    "07": "public class Main {public static boolean matchesPassphrase(String entered,String expected){return entered.strip().equalsIgnoreCase(expected.strip());}}",
+    "36": "\npublic class Main {\n    public static int duration(int hours,int minutes) {\n        return hours*60+minutes;\n    }\n}\n",
+    "17": "\npublic class Main {\n    public static double silver(int copper) {\n        return copper / 10.0;\n    }\n}\n",
+    "18": "import java.util.Scanner;\npublic class Main {\n    public static int readOrder(String input) {\n        try (Scanner sc = new Scanner(input)) { return sc.nextInt() + sc.nextInt(); }\n    }\n}\n",
+    "19": "\npublic class Main {\n    public static String clock(int minutes) {\n        return String.format(java.util.Locale.ROOT,\"%d:%02d\",minutes/60,minutes%60);\n    }\n}\n",
+    "20": "\npublic class Main {\n    public static int element(String name) {\n        return switch(name){case \"fire\" -> 3;case \"ice\" -> 5;case \"wind\" -> 7;default -> -1;};\n    }\n}\n",
+    "21": "\npublic class Main {\n    public static int steps(int energy,int cost) {\n        int count=0; while(energy>=cost){energy-=cost;count++;} return count;\n    }\n}\n",
+    "37": "\npublic class Main {\n    public static int maxIndex(int[] readings) {\n        int best=0;for(int i=1;i<readings.length;i++)if(readings[i]>readings[best])best=i;return best;\n    }\n}\n",
+    "22": "\npublic class Main {\n    public static int marked(int[][] grid) {\n        int n=0;for(int[] row:grid)for(int cell:row)if(cell==1)n++;return n;\n    }\n}\n",
+    "23": "\npublic class Main {\n    public static String letters(String text) {\n        StringBuilder b=new StringBuilder();for(char c:text.toCharArray())if(Character.isLetter(c))b.append(c);return b.toString();\n    }\n}\n",
+    "24": "import java.util.Random;\npublic class Main {\n    public static int roll(Random rng,int faces) {\n        return 1+rng.nextInt(faces);\n    }\n}\n",
+    "44": "\npublic class Main {\n    public static int ropeLength(int width,int height) {\n        return (int)Math.ceil(Math.hypot(width,height));\n    }\n}\n",
+    "45": "import java.util.Scanner;\npublic class Main {\n    public static void receipt(String input) {\n        try(Scanner s=new Scanner(input)){String name=s.nextLine();int count=s.nextInt();System.out.printf(\"%s: %d%n\",name,count);}\n    }\n}\n"
 }
