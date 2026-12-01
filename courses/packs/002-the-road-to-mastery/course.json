@@ -1,0 +1,976 @@
+{
+    "chapters": [
+        {
+            "id": 7,
+            "title": "The Architect’s Guild",
+            "description": "Prepare for Spring MVC and then build a real application in the external expedition."
+        }
+    ],
+    "quests": [
+        {
+            "id": "25",
+            "chapter": 2,
+            "title": "The Unrepeatable Sigils",
+            "concept": "HashSet and membership",
+            "xp": 100,
+            "story": "The archive receives duplicate sightings of ancient sigils. It needs the number of distinct names, not the number of reports.",
+            "lesson": "A List preserves positional information and duplicates. A Set represents membership and admits at most one element according to equality. HashSet uses hashCode to locate candidates and equals to determine equality; it does not guarantee iteration order. For repeated membership checks it is generally faster than scanning a list, although real performance depends on hashing and input size. The data structure should express the intended semantics, not just convenient syntax.",
+            "task": "Return the number of distinct non-null names in an array.",
+            "starter": "import java.util.*;\npublic class Main {\n    public static int distinct(String[] names) {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "distinct([\"a\",\"b\",\"a\"]) → 2",
+            "run": "System.out.println(Main.distinct(new String[]{\"a\",\"b\",\"a\"}));",
+            "tests": [
+                [
+                    "Case 1: distinct([\"a\",\"b\",\"a\"]) → 2",
+                    "Main.distinct(new String[]{\"a\",\"b\",\"a\"})==2"
+                ],
+                ["Case 2: empty", "Main.distinct(new String[]{})==0"],
+                [
+                    "Case 3: case sensitive",
+                    "Main.distinct(new String[]{\"A\",\"a\"})==2"
+                ]
+            ],
+            "hints": [
+                "A set automatically rejects equal duplicates.",
+                "Return the size of the resulting set."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "add returns whether membership changed. If an item already exists, adding it again does not grow the set. If you need the number of appearances instead, use a map of counts. If you need stable insertion order, LinkedHashSet is a better choice.",
+                    "code": "Set<String> visited = new HashSet<>();\nSystem.out.println(visited.add(\"north\")); // true\nSystem.out.println(visited.add(\"north\")); // false\nSystem.out.println(visited.contains(\"north\")); // true",
+                    "question": "Would a set be suitable for storing a shopping basket containing three identical potions? Why or why not?"
+                },
+                {
+                    "title": "Three different questions, three different structures",
+                    "text": "If you need every report in arrival order, use a list. If you need to know which travelers have checked in at least once, use a set. If you need the number of visits per traveler, use a map. In many applications, the same records can be summarized into different structures depending on what the caller is asking.",
+                    "code": "List<String> reports = List.of(\"Ada\", \"Lin\", \"Ada\");\nSet<String> visitors = new HashSet<>(reports);\nSystem.out.println(reports.size());  // 3\nSystem.out.println(visitors.size()); // 2"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "A set would collapse three identical potion entries into one. Use a list if each occurrence matters, or a map from potion name to quantity if only counts matter."
+                }
+            ]
+        },
+        {
+            "id": "26",
+            "chapter": 2,
+            "title": "The Ordered Ledger",
+            "concept": "Sorting, comparators and copies",
+            "xp": 100,
+            "story": "A merchant wants a price list from cheapest to most expensive but must retain the original ledger order for audits.",
+            "lesson": "Sorting changes ordering, not membership. Arrays.sort mutates its array; List.sort mutates the list. If preserving the input is a requirement, first make a copy. A Comparator defines the order between two values: negative means first before second, zero means tied, positive means first after second. Java provides naturalOrder and reverseOrder as well as comparingInt for field-based ordering.",
+            "task": "Return a new ArrayList of prices sorted ascending; do not mutate input.",
+            "starter": "import java.util.*;\npublic class Main {\n    public static ArrayList<Integer> ordered(ArrayList<Integer> prices) {\n        // Your code here\n        return new ArrayList<>();\n    }\n}\n",
+            "example": "ordered([8,2,5]) → [2,5,8]",
+            "run": "System.out.println(Main.ordered(new java.util.ArrayList<>(java.util.List.of(8,2,5))));",
+            "tests": [
+                [
+                    "Case 1: ordered([8,2,5]) → [2,5,8]",
+                    "Main.ordered(new java.util.ArrayList<>(java.util.List.of(8,2,5))).equals(java.util.List.of(2,5,8))"
+                ],
+                [
+                    "Case 2: duplicates",
+                    "Main.ordered(new java.util.ArrayList<>(java.util.List.of(2,1,2))).equals(java.util.List.of(1,2,2))"
+                ],
+                [
+                    "Case 3: empty",
+                    "Main.ordered(new java.util.ArrayList<>()).isEmpty()"
+                ],
+                [
+                    "Input remains unchanged",
+                    "java.util.stream.Stream.of(new java.util.ArrayList<>(java.util.List.of(3,1))).allMatch(a->{var b=Main.ordered(a);return a.equals(java.util.List.of(3,1))&&b.equals(java.util.List.of(1,3))&&a!=b;})"
+                ]
+            ],
+            "hints": [
+                "Construct an independent list before sorting.",
+                "Use natural ordering."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "Copying the list creates a new list container, not deep copies of the elements. That is enough for sorting integers and strings because they are immutable. Avoid comparators that subtract arbitrary integers: overflow can break ordering. Integer.compare is safer.",
+                    "code": "ArrayList<Integer> prices = new ArrayList<>(List.of(8, 2, 5));\nArrayList<Integer> copy = new ArrayList<>(prices);\ncopy.sort(Comparator.reverseOrder());\nSystem.out.println(copy); // [8, 5, 2]",
+                    "question": "If two variables point to the same ArrayList, will sorting through one be visible through the other?"
+                },
+                {
+                    "title": "Sorting is an observable mutation",
+                    "text": "Passing a list to a method does not transfer ownership automatically. Other parts of the program may still hold references to it. If a method promises a sorted copy, calling sort on the parameter violates the promise even if it returns the correct values. Tests should check both the sorted result and the input after the call.",
+                    "code": "List<Integer> raw = new ArrayList<>(List.of(4, 1, 3));\nList<Integer> ordered = new ArrayList<>(raw);\nordered.sort(Comparator.naturalOrder());\nSystem.out.println(raw);     // [4, 1, 3]\nSystem.out.println(ordered); // [1, 3, 4]"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "Sorting a shared ArrayList through either reference is visible to the other. The independent container is what prevents the original order from changing."
+                }
+            ]
+        },
+        {
+            "id": "27",
+            "chapter": 2,
+            "title": "The Last Courier",
+            "concept": "Deque, stack and queue semantics",
+            "xp": 100,
+            "story": "Couriers arrive at the guild one by one. The dispatch desk must serve the oldest arrival first.",
+            "lesson": "A queue models first-in first-out processing. A stack models last-in first-out processing. ArrayDeque implements Deque and supports operations at both ends. addLast inserts at the tail, removeFirst removes from the head and throws if empty, pollFirst returns null if empty. For stack behavior, push and pop operate at the same end. Prefer a deque to the legacy Stack class for ordinary stack operations.",
+            "task": "Return the first n arrivals in FIFO order, or all arrivals if fewer than n. n >= 0; names non-null.",
+            "starter": "import java.util.*;\npublic class Main {\n    public static List<String> dispatch(String[] arrivals,int n) {\n        // Your code here\n        return new ArrayList<>();\n    }\n}\n",
+            "example": "dispatch([\"a\",\"b\",\"c\"],2) → [a,b]",
+            "run": "System.out.println(Main.dispatch(new String[]{\"a\",\"b\",\"c\"},2));",
+            "tests": [
+                [
+                    "Case 1: dispatch([\"a\",\"b\",\"c\"],2) → [a,b]",
+                    "Main.dispatch(new String[]{\"a\",\"b\",\"c\"},2).equals(java.util.List.of(\"a\",\"b\"))"
+                ],
+                [
+                    "Case 2: more than available",
+                    "Main.dispatch(new String[]{\"a\"},5).equals(java.util.List.of(\"a\"))"
+                ],
+                [
+                    "Case 3: zero",
+                    "Main.dispatch(new String[]{\"a\"},0).isEmpty()"
+                ]
+            ],
+            "hints": [
+                "Insert arrivals at the tail.",
+                "Remove from the head until the limit or empty queue."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The first arrival is processed first even though Lin was inserted most recently. If you instead used push for both arrivals and pop, Lin would be processed first. The right abstraction depends on whether you are scheduling tasks or undoing the most recent operation. ArrayDeque does not accept null elements.",
+                    "code": "Deque<String> queue = new ArrayDeque<>();\nqueue.addLast(\"Ada\");\nqueue.addLast(\"Lin\");\nSystem.out.println(queue.pollFirst()); // Ada",
+                    "question": "Which data structure models browser back history? Which models a print job queue?"
+                },
+                {
+                    "title": "Choose the end intentionally",
+                    "text": "Deque operations express the policy without manually maintaining indices. pollFirst and peekFirst are useful when the deque may be empty: poll removes, peek observes, and both return null for an empty deque. removeFirst and getFirst instead throw on empty. With a stack, the most recent action is the next to undo; with a queue, the oldest waiting task is served first.",
+                    "code": "Deque<String> undo = new ArrayDeque<>();\nundo.push(\"paint wall\");\nundo.push(\"move chair\");\nSystem.out.println(undo.pop()); // move chair"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "Browser back history behaves like a stack (with forward history maintained separately); print jobs typically use FIFO queues. Pick the access order based on the problem."
+                }
+            ]
+        },
+        {
+            "id": "28",
+            "chapter": 3,
+            "title": "The Shared Relic",
+            "concept": "Reference semantics and aliasing",
+            "xp": 100,
+            "story": "Two guild records refer to the same relic collection. An apprentice thinks assigning a list variable creates a copy.",
+            "lesson": "Java always passes arguments by value. For primitives the copied value is the primitive itself; for objects the copied value is a reference. Mutating the object through that copied reference is visible to other references to the same object. Reassigning the local reference does not reassign the caller’s variable. This distinction explains many bugs involving collections, class instances and method parameters.",
+            "task": "Return a separate list containing all original items followed by \"relic\"; original must not be mutated.",
+            "starter": "import java.util.*;\npublic class Main {\n    public static ArrayList<String> appendRelic(ArrayList<String> items) {\n        // Your code here\n        return new ArrayList<>();\n    }\n}\n",
+            "example": "appendRelic([\"gem\"]) → [gem,relic]",
+            "run": "System.out.println(Main.appendRelic(new java.util.ArrayList<>(java.util.List.of(\"gem\"))));",
+            "tests": [
+                [
+                    "Case 1: appendRelic([\"gem\"]) → [gem,relic]",
+                    "Main.appendRelic(new java.util.ArrayList<>(java.util.List.of(\"gem\"))).equals(java.util.List.of(\"gem\",\"relic\"))"
+                ],
+                [
+                    "Case 2: empty",
+                    "Main.appendRelic(new java.util.ArrayList<>()).equals(java.util.List.of(\"relic\"))"
+                ],
+                [
+                    "Case 3: preserve existing relic",
+                    "Main.appendRelic(new java.util.ArrayList<>(java.util.List.of(\"relic\"))).equals(java.util.List.of(\"relic\",\"relic\"))"
+                ],
+                [
+                    "Independent container and unchanged input",
+                    "java.util.stream.Stream.of(new java.util.ArrayList<>(java.util.List.of(\"gem\"))).allMatch(a->{var b=Main.appendRelic(a);return a.equals(java.util.List.of(\"gem\"))&&b.equals(java.util.List.of(\"gem\",\"relic\"))&&a!=b;})"
+                ]
+            ],
+            "hints": [
+                "Make a new container using the original as its source.",
+                "Append to the new object rather than the parameter."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "Initially a and b identify the same object. add modifies that object. Reassignment moves b to a different object but does not affect a. A new ArrayList<>(a) creates an independent container; objects inside the container may still be shared. For strings this is safe because strings cannot be mutated.",
+                    "code": "ArrayList<String> a = new ArrayList<>();\nArrayList<String> b = a;\nb.add(\"gem\");\nSystem.out.println(a); // [gem]\nb = new ArrayList<>();\nSystem.out.println(a); // still [gem]",
+                    "question": "If a method receives an ArrayList and assigns its parameter to a new empty list, is the caller’s list cleared?"
+                },
+                {
+                    "title": "A copy has a boundary",
+                    "text": "Copying a list of object references creates a different list, but the referenced objects are still shared. If you copy a list of mutable Adventurer objects, changing the first adventurer through the copied list also changes that object as seen through the original list. A deep copy requires a deliberate policy for each mutable object. The current exercise only uses immutable strings, so a shallow container copy is enough.",
+                    "code": "List<String> a = new ArrayList<>(List.of(\"rope\"));\nList<String> b = new ArrayList<>(a);\nb.clear();\nSystem.out.println(a); // [rope]"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "Reassigning a local parameter to a new list does not clear the caller’s list. Calling clear() on the existing shared list would. Learn to distinguish reference assignment from object mutation."
+                }
+            ]
+        },
+        {
+            "id": "29",
+            "chapter": 3,
+            "title": "The Generic Vault",
+            "concept": "Generic methods and type parameters",
+            "xp": 100,
+            "story": "The vault can store any kind of artifact. You want one operation that retrieves its first entry without losing type information.",
+            "lesson": "Generics allow code to describe relationships between types without hardcoding them. A generic method declares a type parameter before its return type: static <T> T first(List<T> list). The compiler infers T from the call, so a List<String> yields a String and a List<Integer> yields an Integer. A raw List loses this compile-time protection. Generics cannot directly use primitives as type arguments, so wrapper types are used instead.",
+            "task": "Return the first element of a nonempty List<T>, preserving its generic type.",
+            "starter": "import java.util.*;\npublic class Main {\n    public static <T> T first(List<T> values) {\n        // Your code here\n        return null;\n    }\n}\n",
+            "example": "first([\"gem\",\"ore\"]) → \"gem\"",
+            "run": "System.out.println(Main.first(java.util.List.of(\"gem\",\"ore\")));",
+            "tests": [
+                [
+                    "Case 1: first([\"gem\",\"ore\"]) → \"gem\"",
+                    "Main.first(java.util.List.of(\"gem\",\"ore\")).equals(\"gem\")"
+                ],
+                ["Case 2: integer", "Main.first(java.util.List.of(7,8))==7"],
+                ["Case 3: boolean", "Main.first(java.util.List.of(true))"]
+            ],
+            "hints": [
+                "The method already declares a generic type parameter.",
+                "Use the collection’s positional access operation."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "T is not a variable holding an object; it is a placeholder for a type. The method can use operations guaranteed by the type’s bound, which is Object by default. It cannot assume T has a price() method unless constrained with a suitable bound. Type erasure means you cannot simply instantiate new T().",
+                    "code": "static <T> T last(List<T> values) {\n    return values.get(values.size() - 1);\n}\n// String s = last(List.of(\"a\", \"b\"));",
+                    "question": "Why is returning Object less convenient for a caller expecting a String?"
+                },
+                {
+                    "title": "A type parameter connects the input and output",
+                    "text": "If a method returned Object, callers would need to cast the result back to its intended type. A cast is a runtime assertion that may fail. With a generic signature, the compiler can ensure that the returned type matches the list element type. Bounds such as <T extends Number> can expose numeric methods while preserving a relationship between input and output. Generics are not covariance: List<Integer> is not a subtype of List<Number>.",
+                    "code": "static <T> T identity(T input) {\n    return input;\n}\nString name = identity(\"Ada\");\nInteger count = identity(3);"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "Returning Object loses useful compile-time information. Generics avoid repeated casts and catch incompatible assignments before the program runs."
+                }
+            ]
+        },
+        {
+            "id": "30",
+            "chapter": 4,
+            "title": "The Names of Forms",
+            "concept": "Enums and finite state",
+            "xp": 100,
+            "story": "The gate has exactly three states: OPEN, CLOSED and LOCKED. Arbitrary strings make invalid states possible.",
+            "lesson": "An enum defines a fixed set of named instances. Instead of representing a state with an unrestricted String, the enum type constrains callers to known values. Enum values can be compared with == because each constant is a unique instance. Enums can have fields, constructors and methods, but their instances are created by the language, not by callers. A switch over an enum can make state rules explicit.",
+            "task": "Return the next state for \"OPEN\" -> \"CLOSED\", \"CLOSED\" -> \"LOCKED\", \"LOCKED\" -> \"OPEN\". Convert using an enum declared inside the method; input always valid.",
+            "starter": "\npublic class Main {\n    public static String nextState(String name) {\n        // Your code here\n        return \"\";\n    }\n}\n",
+            "example": "nextState(\"OPEN\") → \"CLOSED\"",
+            "run": "System.out.println(Main.nextState(\"OPEN\"));",
+            "tests": [
+                [
+                    "Case 1: nextState(\"OPEN\") → \"CLOSED\"",
+                    "Main.nextState(\"OPEN\").equals(\"CLOSED\")"
+                ],
+                [
+                    "Case 2: closed",
+                    "Main.nextState(\"CLOSED\").equals(\"LOCKED\")"
+                ],
+                [
+                    "Case 3: locked",
+                    "Main.nextState(\"LOCKED\").equals(\"OPEN\")"
+                ]
+            ],
+            "hints": [
+                "Declare the three constants in an enum.",
+                "Use valueOf to convert the input and name to return the result."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "A string like \"RAIAN\" compiles even if it is a typo. Weather.RAIAN does not. The enum moves a class of mistakes from runtime to compile time. Do not rely on ordinal values for persistent identifiers because changing declaration order changes ordinals.",
+                    "code": "enum Weather { CLEAR, RAIN, SNOW }\nWeather today = Weather.RAIN;\nboolean wet = today == Weather.RAIN;",
+                    "question": "Why is an enum appropriate for a quest status but not for a player name?"
+                },
+                {
+                    "title": "A state transition is more than a label",
+                    "text": "An enum constrains the possible states, but it does not constrain which transitions are legal. A door can still move from LOCKED to OPEN if code implements that transition. State transition rules belong in methods or a dedicated service that decides which operation is allowed given the current state. Enums are especially useful when there are only a few known values and exhaustive handling matters.",
+                    "code": "enum OrderStatus { NEW, PAID, CANCELLED }\nOrderStatus status = OrderStatus.NEW;\nboolean canCancel = status == OrderStatus.NEW;"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "A quest status has a fixed vocabulary; a player name is open-ended user data. An enum makes illegal state values unrepresentable, but transition rules still require logic."
+                }
+            ]
+        },
+        {
+            "id": "31",
+            "chapter": 5,
+            "title": "The Unbroken Contract",
+            "concept": "Validation and exceptions",
+            "xp": 100,
+            "story": "A guild vault refuses withdrawals larger than its balance. Instead of pretending an invalid request succeeded, expose a meaningful failure.",
+            "lesson": "Exceptions communicate a failure that prevents normal completion of an operation. IllegalArgumentException is unchecked and is appropriate when a caller supplies an invalid argument. Checked exceptions, such as IOException, must be caught or declared. Throw creates an exceptional control-flow path; catch handles one. A finally block runs when execution leaves a try, even after a return in ordinary circumstances. Validate before modifying state to avoid partial changes.",
+            "task": "Return balance minus amount when 0 <= amount <= balance. Throw IllegalArgumentException otherwise. Balance nonnegative.",
+            "starter": "\npublic class Main {\n    public static int withdraw(int balance,int amount) {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "withdraw(10,3) → 7",
+            "run": "System.out.println(Main.withdraw(10,3));",
+            "tests": [
+                ["Case 1: withdraw(10,3) → 7", "Main.withdraw(10,3)==7"],
+                ["Case 2: exact", "Main.withdraw(10,10)==0"],
+                [
+                    "Case 3: invalid overdraw throws",
+                    "java.util.stream.Stream.of(11).allMatch(n->{try{Main.withdraw(10,n);return false;}catch(IllegalArgumentException e){return true;}})"
+                ],
+                [
+                    "Case 4: negative throws",
+                    "java.util.stream.Stream.of(-1).allMatch(n->{try{Main.withdraw(10,n);return false;}catch(IllegalArgumentException e){return true;}})"
+                ]
+            ],
+            "hints": [
+                "Check both invalid boundaries first.",
+                "Use throw new IllegalArgumentException(...) before calculating the result."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "A caller may catch a specific exception to display a helpful message. The method should not catch its own validation exception merely to return a misleading value. Tests should cover successful outcomes and expected failures. In Spring, a validation failure can eventually become a form error instead of an HTTP 500.",
+                    "code": "static int take(int stock, int amount) {\n    if (amount < 0) throw new IllegalArgumentException(\"Negative amount\");\n    return stock - amount;\n}",
+                    "question": "Why is a return value of zero ambiguous if zero can also be a valid balance?"
+                },
+                {
+                    "title": "Distinguish recovery from hiding failure",
+                    "text": "When an operation cannot fulfill its contract, the caller needs to know. Catch an exception at a boundary where you can take meaningful action, such as redisplaying a form, asking for corrected input or rolling back a larger operation. Do not catch an exception just to suppress it. Use try-with-resources for resources that implement AutoCloseable, which helps ensure they are closed even when execution fails.",
+                    "code": "try {\n    int count = Integer.parseInt(\"many\");\n    System.out.println(count);\n} catch (NumberFormatException e) {\n    System.out.println(\"Enter a whole number\");\n}"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "A zero balance may be a successful result, so returning zero for invalid withdrawals would be ambiguous. An exception communicates that the requested operation was not completed."
+                }
+            ]
+        },
+        {
+            "id": "32",
+            "chapter": 6,
+            "title": "The Whispering Runes",
+            "concept": "Lambdas and functional interfaces",
+            "xp": 100,
+            "story": "A scout needs to select supplies according to a rule supplied by the guild. The rule may change without changing the selection algorithm.",
+            "lesson": "A functional interface has one abstract method and can be implemented with a lambda. Predicate<T> represents a function from T to boolean; Function<T,R> transforms a T into an R; Consumer<T> performs an action without a return value. A lambda is an implementation of the target interface, not a standalone untyped function. Local variables captured by lambdas must be final or effectively final.",
+            "task": "Return a new list containing elements for which the supplied Predicate returns true. Preserve order and duplicates.",
+            "starter": "import java.util.*;\nimport java.util.function.Predicate;\npublic class Main {\n    public static List<String> select(List<String> items,Predicate<String> rule) {\n        // Your code here\n        return new ArrayList<>();\n    }\n}\n",
+            "example": "select long names → [lantern]",
+            "run": "System.out.println(Main.select(java.util.List.of(\"axe\",\"lantern\"),s->s.length()>4));",
+            "tests": [
+                [
+                    "Case 1: select long names → [lantern]",
+                    "Main.select(java.util.List.of(\"axe\",\"lantern\"),s->s.length()>4).equals(java.util.List.of(\"lantern\"))"
+                ],
+                [
+                    "Case 2: duplicates",
+                    "Main.select(java.util.List.of(\"a\",\"a\"),s->true).equals(java.util.List.of(\"a\",\"a\"))"
+                ],
+                [
+                    "Case 3: none",
+                    "Main.select(java.util.List.of(\"a\"),s->false).isEmpty()"
+                ]
+            ],
+            "hints": [
+                "The predicate exposes a method named test.",
+                "The method should not hardcode the selection rule."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The lambda parameter type is inferred from Predicate<String>. Calling test executes the rule. This resembles passing a callback in TypeScript, but Java requires a target interface. You can separate the stable traversal from a rule chosen by the caller, making the traversal reusable.",
+                    "code": "Predicate<String> longName = s -> s.length() > 4;\nSystem.out.println(longName.test(\"lantern\")); // true",
+                    "question": "How could the same filter select either expensive items or items with names beginning with A?"
+                },
+                {
+                    "title": "Pass behavior rather than flags",
+                    "text": "One way to make a reusable filter is to accept a boolean flag that changes its behavior. But each new rule then adds another branch or another flag to the filter. A predicate moves the selection decision to the caller. This is a practical form of abstraction: the loop knows how to traverse the collection, while the caller knows which records are relevant.",
+                    "code": "Predicate<Integer> positive = n -> n > 0;\nPredicate<Integer> even = n -> n % 2 == 0;\nSystem.out.println(positive.and(even).test(4)); // true"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "A caller can supply a price-based predicate or a name-based predicate. The filter implementation does not change. In Java, a method reference can sometimes replace a lambda when its signature matches the target interface."
+                }
+            ]
+        },
+        {
+            "id": "33",
+            "chapter": 6,
+            "title": "The River of Records",
+            "concept": "Streams, filter, map and reduction",
+            "xp": 100,
+            "story": "The guild receives a ledger of charges and needs the combined value of valid entries after doubling their power.",
+            "lesson": "A stream describes a pipeline of operations on data. Intermediate operations like filter and map are lazy; a terminal operation such as sum, count or toList triggers traversal. filter retains elements satisfying a predicate, map transforms elements, and reduction combines them into a result. Streams do not themselves store elements and cannot be reused after a terminal operation. A stream pipeline is often clearer than a loop when it reads as a sequence of data transformations.",
+            "task": "Using a stream, sum twice each strictly positive value in the input list. Empty or all nonpositive input returns zero.",
+            "starter": "import java.util.*;\npublic class Main {\n    public static int power(List<Integer> charges) {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "power([2,-1,3]) → 10",
+            "run": "System.out.println(Main.power(java.util.List.of(2,-1,3)));",
+            "tests": [
+                [
+                    "Case 1: power([2,-1,3]) → 10",
+                    "Main.power(java.util.List.of(2,-1,3))==10"
+                ],
+                ["Case 2: empty", "Main.power(java.util.List.of())==0"],
+                [
+                    "Case 3: zero and negatives",
+                    "Main.power(java.util.List.of(0,-4))==0"
+                ]
+            ],
+            "hints": [
+                "Start with stream(), then select valid values.",
+                "Transform into an IntStream and use a terminal operation."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The filter removes 1, mapping produces 5 and 8, and sum combines them. mapToInt avoids boxing each intermediate result as Integer. Avoid relying on side effects in intermediate operations; the stream implementation may optimize away operations where their result is unnecessary. An ordinary loop is still preferable when the logic is deeply stateful or requires early exits that are clearer in imperative form.",
+                    "code": "int total = List.of(1, 4, 7).stream()\n    .filter(n -> n > 3)\n    .mapToInt(n -> n + 1)\n    .sum(); // 13",
+                    "question": "What would happen if the filter were moved after the transformation? Would the result always be the same?"
+                },
+                {
+                    "title": "Trace a pipeline like a query",
+                    "text": "In SQL you often think about filtering rows, projecting columns and aggregating values. A stream makes similar transformations on Java values, though it executes in Java rather than in the database. Follow the values through each stage, and choose the order carefully. Filtering transformed values is not generally equivalent to filtering original values.",
+                    "code": "List<String> names = List.of(\"ada\", \"lin\", \"alex\");\nList<String> result = names.stream()\n    .filter(n -> n.startsWith(\"a\"))\n    .map(String::toUpperCase)\n    .toList(); // [ADA, ALEX]"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "Moving the filter after mapping could change which elements qualify. For example, filtering lowercase a after converting to uppercase would produce no results. Trace both orders before refactoring."
+                }
+            ]
+        },
+        {
+            "id": "34",
+            "chapter": 6,
+            "title": "The Missing Artifact",
+            "concept": "Optional and null handling",
+            "xp": 100,
+            "story": "A search of the vault might not find an artifact. Make absence a deliberate part of the return contract.",
+            "lesson": "Optional<T> represents either a present non-null value or absence. of requires a non-null value; ofNullable maps null to empty; empty explicitly represents absence. orElse provides a fallback, orElseGet computes one lazily, and map transforms a present value. Calling get on an empty Optional throws. Optional is most useful as a method return type where a result might be absent; it is not a replacement for every field or parameter.",
+            "task": "Return the first name beginning with the supplied prefix, or Optional.empty if none. Non-null inputs.",
+            "starter": "import java.util.*;\npublic class Main {\n    public static Optional<String> find(List<String> names,String prefix) {\n        // Your code here\n        return Optional.empty();\n    }\n}\n",
+            "example": "find([\"ore\",\"opal\"],\"op\") → opal",
+            "run": "System.out.println(Main.find(java.util.List.of(\"ore\",\"opal\"),\"op\"));",
+            "tests": [
+                [
+                    "Case 1: find([\"ore\",\"opal\"],\"op\") → opal",
+                    "Main.find(java.util.List.of(\"ore\",\"opal\"),\"op\").equals(java.util.Optional.of(\"opal\"))"
+                ],
+                [
+                    "Case 2: not found",
+                    "Main.find(java.util.List.of(\"ore\"),\"x\").isEmpty()"
+                ],
+                [
+                    "Case 3: first match",
+                    "Main.find(java.util.List.of(\"opal\",\"onyx\"),\"o\").equals(java.util.Optional.of(\"opal\"))"
+                ]
+            ],
+            "hints": [
+                "Filter by the prefix.",
+                "The terminal operation findFirst already returns Optional."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "An Optional makes the caller confront the possibility of failure. Using orElse with a costly method evaluates that method even when a value is present; orElseGet accepts a supplier and only invokes it when needed. A Stream.findFirst returns Optional because the stream may be empty.",
+                    "code": "Optional<String> found = Optional.ofNullable(null);\nString label = found.orElse(\"Unknown\");\nSystem.out.println(label); // Unknown",
+                    "question": "Why would returning an empty string be ambiguous if an empty string is also a legitimate search result?"
+                },
+                {
+                    "title": "Use absence as part of the interface",
+                    "text": "There are several ways to represent a missing result: null, an exception, a sentinel or Optional. Choose based on the meaning. If no result is a normal possible outcome of a search, Optional makes that explicit. If a missing record violates a required precondition, an exception may be clearer. Do not immediately call get without checking presence; use map, orElse or an explicit branch when appropriate.",
+                    "code": "Optional<Integer> quantity = Optional.of(4);\nString label = quantity.map(n -> n + \" items\").orElse(\"Unknown\");\nSystem.out.println(label); // 4 items"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "An empty string could be a real result; Optional.empty distinguishes absence from a present empty string. The caller can decide how that absence should be displayed."
+                }
+            ]
+        },
+        {
+            "id": "35",
+            "chapter": 6,
+            "title": "The Archivist’s Scroll",
+            "concept": "File I/O and checked exceptions",
+            "xp": 100,
+            "story": "The guild stores a small report on disk. The archivist wants to read its lines as a single text document.",
+            "lesson": "Java’s java.nio.file API separates a Path, which identifies a filesystem location, from Files, which performs operations. Files.readString reads a complete text file using UTF-8 by default; Files.readAllLines reads lines; Files.lines provides a stream that must be closed. File access can fail due to permissions, missing files or other I/O errors. IOException is checked, so a method must handle it or declare it. For large files prefer streaming rather than loading the entire content.",
+            "task": "Return the number of lines in the supplied UTF-8 text file; propagate IOException.",
+            "starter": "import java.nio.file.*;\nimport java.io.IOException;\npublic class Main {\n    public static int lines(Path path) throws IOException {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "temporary file with two lines → 2",
+            "run": "try { var path = java.nio.file.Files.createTempFile(\"rf\", \".txt\"); try { java.nio.file.Files.writeString(path,\"a\\nb\"); System.out.println(Main.lines(path)); } finally { java.nio.file.Files.deleteIfExists(path); } } catch(java.io.IOException e) { throw new RuntimeException(e); }",
+            "tests": [
+                [
+                    "Case 1: temporary file with two lines → 2",
+                    "java.util.stream.Stream.of(1).allMatch(n->{try{java.nio.file.Path p=java.nio.file.Files.createTempFile(\"rf\",\".txt\");try{java.nio.file.Files.writeString(p,\"a\\nb\");return Main.lines(p)==2;}finally{java.nio.file.Files.deleteIfExists(p);}}catch(java.io.IOException e){return false;}})"
+                ],
+                [
+                    "Case 2: empty file",
+                    "java.util.stream.Stream.of(1).allMatch(n->{try{java.nio.file.Path p=java.nio.file.Files.createTempFile(\"rf\",\".txt\");try{return Main.lines(p)==0;}finally{java.nio.file.Files.deleteIfExists(p);}}catch(java.io.IOException e){return false;}})"
+                ]
+            ],
+            "hints": [
+                "Use the Files API to read a list of lines.",
+                "The list size gives the count."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The path is not the contents. Reading may fail even after checking that the file exists because the filesystem can change. Avoid catching broad exceptions and pretending the read succeeded. This exercise uses temporary files created by the tests, not personal files or arbitrary paths.",
+                    "code": "Path path = Path.of(\"report.txt\");\ntry {\n    String contents = Files.readString(path);\n    System.out.println(contents);\n} catch (IOException e) {\n    System.out.println(\"Could not read report\");\n}",
+                    "question": "Why might a path exist but still fail to read? When would reading a whole file into memory become inappropriate?"
+                },
+                {
+                    "title": "Keep the filesystem boundary narrow",
+                    "text": "A method that accepts a Path can be tested with temporary files instead of fixed files in your home directory. The caller chooses the location; the method reads it and describes possible failures through its signature. Prefer try-with-resources when opening an input stream or Files.lines; readAllLines manages its own resources. Use explicit encodings when a format requires them.",
+                    "code": "try (var stream = java.nio.file.Files.lines(path)) {\n    long count = stream.count();\n    System.out.println(count);\n}"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "Permissions, directories instead of regular files, and changing filesystem state can cause reads to fail. Reading a huge file all at once may exhaust available memory; a stream permits incremental processing."
+                }
+            ]
+        },
+        {
+            "id": "38",
+            "chapter": 3,
+            "title": "The Guild Counter",
+            "concept": "Static members, class state and access modifiers",
+            "xp": 100,
+            "story": "The guild needs both a count of newly registered members and a unique number for each member. The count belongs to the registry rather than to one adventurer.",
+            "lesson": "Static fields are associated with a loaded class, whereas instance fields are associated with each object. A static method has no implicit this and cannot directly read instance fields without a reference to an instance. A constant is often declared static final: static shares one field and final prevents reassignment. Access modifiers restrict where a member may be used: public broadly, private within the declaring class (including relevant nested-class access), package-private within its package, and protected within its package and certain subclass contexts.",
+            "task": "Implement issuedAfter: create n new instances of a local class that increments a shared static count on construction. Return the difference between the count after and before. n >= 0.",
+            "starter": "\npublic class Main {\n    public static int issuedAfter(int n) {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "issuedAfter(3) → 3",
+            "run": "System.out.println(Main.issuedAfter(3));",
+            "tests": [
+                ["Case 1: issuedAfter(3) → 3", "Main.issuedAfter(3)==3"],
+                ["Case 2: zero", "Main.issuedAfter(0)==0"],
+                [
+                    "Case 3: repeat independent result",
+                    "Main.issuedAfter(2)==2&&Main.issuedAfter(4)==4"
+                ]
+            ],
+            "hints": [
+                "The counter should belong to the class, not the instances.",
+                "Capture the count before and after creating objects."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "Each new Ticket increments the shared count and captures the resulting value in its own final field. A second ticket does not change the first ticket’s number. A static mutable field is shared state and can make tests order-dependent; in larger applications, an explicit registry object may be preferable. This example is single-threaded and does not guarantee safe concurrent increments.",
+                    "code": "class Ticket {\n    private static int issued = 0;\n    private final int number;\n    Ticket() { number = ++issued; }\n    int number() { return number; }\n}",
+                    "question": "Why would changing number to static cause a bug? Why might static mutable state make isolated unit tests harder?"
+                },
+                {
+                    "title": "Class state and instance state have different lifetimes",
+                    "text": "A local variable belongs to a method execution, an instance field belongs to an object, and a static field belongs to the class. The difference affects testing and design. A static counter remains shared across calls that use the same loaded class, while creating a new object produces fresh instance fields. If a method reports how many records were created during one call, compare before and after rather than assuming the static count started at zero.",
+                    "code": "class Gauge {\n    static int created;\n    final int number = ++created;\n}\nGauge a = new Gauge();\nGauge b = new Gauge();\nSystem.out.println(a.number == b.number); // false"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "Making number static would make both references observe one shared value. Static mutable state can also make tests depend on earlier tests; using a before/after measurement helps isolate this exercise."
+                }
+            ]
+        },
+        {
+            "id": "39",
+            "chapter": 4,
+            "title": "The Shape of Magic",
+            "concept": "Abstract classes and shared behavior",
+            "xp": 100,
+            "story": "Every spell has a name, but no generic spell knows how much energy it costs. Individual spells must provide the missing behavior.",
+            "lesson": "An abstract class can define shared instance fields, constructors and concrete methods while leaving selected methods abstract. It cannot be instantiated directly. A concrete subclass must implement inherited abstract methods or remain abstract itself. This is useful when types share state or implementation and also need subtype-specific behavior. An interface can define a contract independently of a shared parent; both tools enable polymorphism.",
+            "task": "Create a local abstract class Spell with abstract cost() and concrete total(int casts). Create a concrete subclass whose cost is supplied by the method parameter. Return its total cost for casts. Inputs nonnegative.",
+            "starter": "\npublic class Main {\n    public static int spellCost(int cost,int casts) {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "spellCost(4,3) → 12",
+            "run": "System.out.println(Main.spellCost(4,3));",
+            "tests": [
+                ["Case 1: spellCost(4,3) → 12", "Main.spellCost(4,3)==12"],
+                ["Case 2: zero casts", "Main.spellCost(9,0)==0"],
+                ["Case 3: zero cost", "Main.spellCost(0,5)==0"]
+            ],
+            "hints": [
+                "Put the common calculation in the abstract class.",
+                "The concrete subclass supplies the per-cast cost."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The concrete method isLarge calls the overridden area at runtime. It need not know the subtype. A common implementation can therefore rely on a contract that subclasses fulfill. In UML, inheritance is typically shown with a solid line and a hollow triangular arrowhead toward the parent; an abstract class or method may be italicized or marked abstract. Composition and dependency relationships are distinct from inheritance.",
+                    "code": "abstract class Shape {\n    abstract int area();\n    boolean isLarge() { return area() > 10; }\n}\nclass Square extends Shape {\n    private final int side;\n    Square(int side) { this.side = side; }\n    @Override int area() { return side * side; }\n}",
+                    "question": "Why can Shape implement isLarge before it knows how to calculate area? Why would new Shape() be invalid?"
+                },
+                {
+                    "title": "Draw the dependency before you choose inheritance",
+                    "text": "A superclass can define a common algorithm whose variable parts are supplied by subclasses. This is sometimes called a template method. Use it when the shared behavior and the is-a relationship are both meaningful. If different classes merely provide a capability and have unrelated state, an interface may be better. A UML sketch can help distinguish these designs before writing code.",
+                    "code": "abstract class Report {\n    abstract String body();\n    String render() { return \"Report: \" + body(); }\n}\nclass DailyReport extends Report {\n    @Override String body() { return \"Complete\"; }\n}"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "An abstract superclass can call a method promised by its contract, and the concrete subtype supplies the implementation at runtime. Instantiating the abstract superclass directly would leave that contract incomplete."
+                }
+            ]
+        },
+        {
+            "id": "40",
+            "chapter": 4,
+            "title": "The Twin Artifacts",
+            "concept": "Object, equals, hashCode and records",
+            "xp": 100,
+            "story": "Two separately crafted artifacts may have the same catalog identity. The archive must recognize them as equal even when they are not the very same object.",
+            "lesson": "All Java classes ultimately derive from Object. Its default equals uses identity unless overridden. The equals contract requires reflexivity, symmetry, transitivity and consistency; equal objects must have equal hash codes. Hash-based collections rely on that relationship. A record is a concise class declaration for data carriers and supplies component accessors, equals, hashCode and toString by default. A record’s component references are final, but referenced mutable objects can still change.",
+            "task": "Use a local record with two int components to count unique coordinate pairs in the supplied non-null array of length-two rows.",
+            "starter": "import java.util.*;\npublic class Main {\n    public static int uniquePositions(int[][] points) {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "uniquePositions([[1,2],[1,2],[2,1]]) → 2",
+            "run": "System.out.println(Main.uniquePositions(new int[][]{{1,2},{1,2},{2,1}}));",
+            "tests": [
+                [
+                    "Case 1: uniquePositions([[1,2],[1,2],[2,1]]) → 2",
+                    "Main.uniquePositions(new int[][]{{1,2},{1,2},{2,1}})==2"
+                ],
+                ["Case 2: empty", "Main.uniquePositions(new int[][]{})==0"],
+                [
+                    "Case 3: negative coordinates",
+                    "Main.uniquePositions(new int[][]{{-1,0},{-1,0}})==1"
+                ]
+            ],
+            "hints": [
+                "The record should represent the two coordinate values.",
+                "Use a set to take advantage of value-based equality."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "Separate new expressions create distinct objects, so identity is false. Their component values match, so generated equality is true. If a mutable object used as a HashMap key changes a field involved in equals or hashCode while stored, lookups may fail. Prefer stable keys. A record is useful for immutable values like coordinates, but an entity with changing state may need a conventional class.",
+                    "code": "record Coordinate(int row, int col) {}\nCoordinate a = new Coordinate(2, 3);\nCoordinate b = new Coordinate(2, 3);\nSystem.out.println(a == b); // false\nSystem.out.println(a.equals(b)); // true",
+                    "question": "Why must equal keys have equal hash codes? Can unequal keys have the same hash code?"
+                },
+                {
+                    "title": "Hashing narrows the search; equality confirms it",
+                    "text": "A hash code is not a unique ID. Different values can share a hash code, and collections handle these collisions by checking equality. If two objects are equal but return different hash codes, a HashSet or HashMap might search the wrong bucket and fail to find the equal object. Records generate consistent equality and hashing from their components, which makes them useful for small immutable value objects.",
+                    "code": "record Tile(int row, int column) {}\nSet<Tile> visited = new HashSet<>();\nvisited.add(new Tile(1, 2));\nvisited.add(new Tile(1, 2));\nSystem.out.println(visited.size()); // 1"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "Equal keys must have equal hash codes so lookups can find them. Unequal keys may collide; equality resolves the ambiguity. Do not assume hashCode alone proves equality."
+                }
+            ]
+        },
+        {
+            "id": "41",
+            "chapter": 5,
+            "title": "The Guild’s Assurance",
+            "concept": "Unit tests and boundary cases",
+            "xp": 100,
+            "story": "A merchant wants confidence that the discount rule will work even when nobody is watching. Tests should turn the business rules into executable expectations.",
+            "lesson": "A unit test checks a small unit of behavior in isolation. Arrange constructs inputs, Act calls the operation, Assert checks an observable result. Test typical cases, boundary values and invalid inputs. A regression test captures a bug so it is less likely to recur. Unit tests do not guarantee the absence of bugs; they cover the cases and properties you actually express. Java projects often use JUnit, whose @Test and assertion methods are supplied by an external dependency. Runeforge uses its own boolean assertion harness instead.",
+            "task": "Implement finalPrice: integer price >= 0, apply a 10-unit discount only if price >= 100; otherwise leave it unchanged. In your own notes, design three boundary tests before submitting.",
+            "starter": "\npublic class Main {\n    public static int finalPrice(int price) {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "finalPrice(100) → 90",
+            "run": "System.out.println(Main.finalPrice(100));",
+            "tests": [
+                ["Case 1: finalPrice(100) → 90", "Main.finalPrice(100)==90"],
+                ["Case 2: just below", "Main.finalPrice(99)==99"],
+                ["Case 3: just above", "Main.finalPrice(101)==91"],
+                ["Case 4: zero", "Main.finalPrice(0)==0"]
+            ],
+            "hints": [
+                "Translate the threshold into a comparison.",
+                "The price exactly at the threshold is eligible."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "This test specifies expected behavior, not an implementation. A method may satisfy one example by returning a constant; multiple cases help expose that defect. When testing objects, examine public observable state and avoid unnecessary dependencies on internal implementation. Test the smallest meaningful failing case and give each test a descriptive name.",
+                    "code": "// Example JUnit test in a Maven project:\n// @Test\n// void emptyBasketCostsNothing() {\n//     assertEquals(0, basketTotal(List.of()));\n// }",
+                    "question": "For a discount threshold of 100, which three consecutive prices would test the boundary most directly?"
+                },
+                {
+                    "title": "Design a test around a rule, not around your code",
+                    "text": "Boundary tests often uncover mistakes that typical examples miss. If a rule says at least 10, test 9, 10 and 11. If a rule says no more than 10, those same values exercise a different boundary. For mutable objects, check both successful changes and the absence of changes when a rule rejects an operation. This makes the test a specification for behavior rather than a copy of implementation details.",
+                    "code": "// A test idea, independent of implementation:\n// assertEquals(\"adult\", category(18));\n// assertEquals(\"minor\", category(17));"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "For the 100-unit discount threshold, 99, 100 and 101 distinguish both sides and the exact boundary. A test at 150 alone would not prove that 100 is handled correctly."
+                }
+            ]
+        },
+        {
+            "id": "42",
+            "chapter": 6,
+            "title": "The Dungeon’s Supply Trial",
+            "concept": "Integrated collections, parsing and business rules",
+            "xp": 100,
+            "story": "The expedition has reached the dungeon entrance. Several scribes have recorded loot as name:quantity. Some records are malformed or contain nonpositive counts. Build a reliable summary the party can use to plan the journey.",
+            "lesson": "This trial combines skills rather than introducing an isolated API. Break the problem into stages: parse one record, validate the structure and quantity, then merge valid records into a map. Separating validation from accumulation ensures an invalid record cannot partially update the ledger. Think about what each stage promises to the next. A successful parse is not automatically a valid domain value.",
+            "task": "Return a map of totals for non-null records with exactly one colon, a nonempty name, and a positive parseable int quantity. Skip invalid records. Names are case-sensitive and not trimmed. Assume totals fit in int.",
+            "starter": "import java.util.*;\npublic class Main {\n    public static Map<String,Integer> summarize(List<String> records) {\n        // Your code here\n        return new HashMap<>();\n    }\n}\n",
+            "example": "summarize([\"rope:2\",\"rope:3\",\"gem:1\"]) → {rope=5,gem=1}",
+            "run": "System.out.println(Main.summarize(java.util.List.of(\"rope:2\",\"rope:3\",\"gem:1\")));",
+            "tests": [
+                [
+                    "Case 1: summarize([\"rope:2\",\"rope:3\",\"gem:1\"]) → {rope=5,gem=1}",
+                    "Main.summarize(java.util.List.of(\"rope:2\",\"rope:3\",\"gem:1\")).equals(java.util.Map.of(\"rope\",5,\"gem\",1))"
+                ],
+                [
+                    "Case 2: malformed records",
+                    "Main.summarize(java.util.List.of(\"x:\",\":2\",\"x:1:2\",\"x:bad\",\"x:-1\",\"x:0\")).isEmpty()"
+                ],
+                [
+                    "Case 3: mixed",
+                    "Main.summarize(java.util.List.of(\"x:1\",\"x:bad\",\"X:2\")).equals(java.util.Map.of(\"x\",1,\"X\",2))"
+                ],
+                [
+                    "Case 4: empty",
+                    "Main.summarize(java.util.List.of()).isEmpty()"
+                ]
+            ],
+            "hints": [
+                "Separate parsing and updating the map.",
+                "Check the number of fields and whether the name is empty.",
+                "Only merge quantities after conversion and validation succeed."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The delimiter is a regular expression; a colon is literal in this context. A negative split limit keeps empty trailing tokens, so a malformed record like \"torch:\" remains detectable. Integer.parseInt can throw; catch only the expected conversion exception. Map.merge can combine counts, but a manual getOrDefault update is equally valid. Keep the input unchanged and do not assume map iteration order.",
+                    "code": "String record = \"torch:3\";\nString[] parts = record.split(\":\", -1);\nSystem.out.println(parts.length); // 2\n// split with a negative limit preserves trailing empty fields",
+                    "question": "Trace [\"rope:2\", \"rope:bad\", \"rope:3\", \":4\"]. Which records may affect the map? What does the map contain after every record?"
+                },
+                {
+                    "title": "Build the solution one stage at a time",
+                    "text": "Start by validating the structure of one record. Then verify you can parse a number and reject nonpositive values. Only after those two stages work should you update the summary. A tiny method that parses one record can be reasoned about independently from a loop that aggregates many records. The assignment does not require helper methods, but decomposition is a useful option when logic grows.",
+                    "code": "String[] fields = \"gem:\".split(\":\", -1);\nSystem.out.println(fields.length); // 2\nSystem.out.println(fields[1].isEmpty()); // true"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "The trace begins with rope mapped to 2. The malformed second record leaves it unchanged. The third makes the count 5. The empty-name record is invalid and leaves the map unchanged. Think through every transition before coding."
+                }
+            ]
+        },
+        {
+            "id": "43",
+            "chapter": 6,
+            "title": "The Guild Service",
+            "concept": "Dependency injection and service boundaries",
+            "xp": 100,
+            "story": "The guild now has several callers who need to check whether an item can be reserved. Instead of tying the rule to one particular storage system, make the service accept a stock lookup supplied by the caller.",
+            "lesson": "A service coordinates a use case; a repository or gateway is responsible for retrieving data. Dependency injection is the practice of supplying a dependency from outside an object rather than constructing it internally. Constructor injection makes a dependency explicit and allows a test to provide a fake implementation. Spring automates this assembly through its container, but the design is ordinary Java. Keep domain rules in the service rather than spreading them across user interface code.",
+            "task": "Given a stock lookup function and item name, return whether the requested positive quantity can be reserved. A missing item is represented by zero stock. Return false for quantity <= 0. Do not call lookup for invalid quantities.",
+            "starter": "import java.util.function.ToIntFunction;\npublic class Main {\n    public static boolean canReserve(ToIntFunction<String> lookup,String name,int quantity) {\n        // Your code here\n        return false;\n    }\n}\n",
+            "example": "stock 5, quantity 3 → true",
+            "run": "System.out.println(Main.canReserve(n->5,\"rope\",3));",
+            "tests": [
+                [
+                    "Case 1: stock 5, quantity 3 → true",
+                    "Main.canReserve(n->5,\"rope\",3)"
+                ],
+                ["Case 2: insufficient", "!Main.canReserve(n->2,\"rope\",3)"],
+                [
+                    "Case 3: invalid does not call lookup",
+                    "!Main.canReserve(n->{throw new AssertionError();},\"rope\",0)"
+                ],
+                ["Case 4: exact", "Main.canReserve(n->3,\"rope\",3)"]
+            ],
+            "hints": [
+                "Validate the quantity before calling the collaborator.",
+                "Use the function’s applyAsInt method to retrieve stock."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The service relies on a contract instead of knowing whether prices are stored in a map, database or remote system. A test can construct new QuoteService(name -> 5) without starting infrastructure. A real application can inject a repository implementation. The interface is not automatically dependency injection: the important detail is that the caller supplies the collaborator rather than the service creating it.",
+                    "code": "interface PriceLookup { int price(String name); }\nclass QuoteService {\n    private final PriceLookup prices;\n    QuoteService(PriceLookup prices) { this.prices = prices; }\n    int quote(String name, int quantity) {\n        return prices.price(name) * quantity;\n    }\n}",
+                    "question": "How would a test differ if QuoteService constructed a database connection in its constructor? What rule belongs in the service, not the controller?"
+                },
+                {
+                    "title": "A seam makes tests simpler",
+                    "text": "If the service constructs its own external dependency, a test must reproduce that infrastructure or find a way around it. If the dependency is supplied through a constructor or parameter, a test can use a tiny in-memory fake. This is called a seam: a place where behavior can be substituted without changing the service. Short-circuit logic also allows a validation step to avoid calling a costly dependency unnecessarily.",
+                    "code": "java.util.function.ToIntFunction<String> stock = name -> 8;\nSystem.out.println(stock.applyAsInt(\"rope\")); // 8"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "A service that creates its own database connection is harder to test without a database. Quantity validation belongs in the service/domain rule, not solely in the controller. The actual Spring project will use the same separation."
+                }
+            ]
+        },
+        {
+            "id": "46",
+            "chapter": 3,
+            "title": "The Empty Slot",
+            "concept": "Wrapper types, null and autoboxing",
+            "xp": 100,
+            "story": "An adventurer may have a recorded score of zero, or no score recorded at all. The guild needs to distinguish those states.",
+            "lesson": "Primitive int cannot represent null. Integer is an object wrapper around an int value and can be null. Java automatically boxes an int when assigning to Integer and unboxes an Integer when assigning to int or using numeric operators. Unboxing null throws NullPointerException. This is why map lookups and boxed values deserve particular attention. A wrapper can also provide utility methods such as Integer.parseInt and Integer.compare.",
+            "task": "Return the sum of all non-null Integer entries. A null entry contributes nothing; negative values remain valid.",
+            "starter": "\npublic class Main {\n    public static int score(Integer[] values) {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "score([2,null,3]) → 5",
+            "run": "System.out.println(Main.score(new Integer[]{2,null,3}));",
+            "tests": [
+                [
+                    "Case 1: score([2,null,3]) → 5",
+                    "Main.score(new Integer[]{2,null,3})==5"
+                ],
+                [
+                    "Case 2: negative and null",
+                    "Main.score(new Integer[]{null,-4})==-4"
+                ],
+                ["Case 3: empty", "Main.score(new Integer[]{})==0"]
+            ],
+            "hints": [
+                "Check for absence before doing arithmetic.",
+                "Only add values that can safely be unboxed."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The conditional operator evaluates only the selected expression. Because recorded is null, the expression returns 10 without unboxing recorded. The value zero is a legitimate score and must not be mistaken for absence. Do not use == between two Integer references to compare arbitrary numeric values; the wrapper cache makes some identity comparisons appear to work. Objects.equals compares null-safe value equality.",
+                    "code": "Integer recorded = null;\nint fallback = recorded == null ? 10 : recorded;\nInteger zero = 0;\nSystem.out.println(zero == null); // false",
+                    "question": "Why is a missing score not the same as a score of zero? What would happen if you added 1 to a null Integer?"
+                },
+                {
+                    "title": "Null is not a value of the wrapped primitive",
+                    "text": "A reference that is null points to no object. An Integer containing zero points to a valid wrapper object, and unboxing yields the primitive zero. A missing map key or optional database column may be represented as null, so converting wrappers to primitives requires care. Use Objects.equals for null-safe reference value comparison when appropriate.",
+                    "code": "Integer a = null;\nInteger b = 0;\nSystem.out.println(java.util.Objects.equals(a, b)); // false\nSystem.out.println(java.util.Objects.equals(b, 0)); // true"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "Adding 1 to a null Integer requires unboxing and throws NullPointerException. Decide whether absence means skip, substitute a default or reject the input; do not silently choose a policy."
+                }
+            ]
+        },
+        {
+            "id": "47",
+            "chapter": 7,
+            "title": "The Courier’s Protocol",
+            "concept": "HTTP request semantics and MVC",
+            "xp": 100,
+            "story": "The Architect’s Guild is replacing its handwritten stock ledger with a web application. Couriers send requests: some ask to view stock, others ask to change it. The application must understand what kind of action is being requested.",
+            "lesson": "HTTP is a request-response protocol. A browser sends a method, path, headers and sometimes a body; a server returns a status, headers and possibly a response body. GET retrieves a representation and should not mutate application state. POST submits data or requests an action. PUT commonly replaces a resource and DELETE requests removal. In MVC, a controller translates an HTTP request into a call to application logic, then chooses a response or view. A controller should not become the entire application.",
+            "task": "Return 200 for GET /items, 201 for POST /items, 405 for other methods on /items, and 404 for any other path. Inputs non-null and case-sensitive.",
+            "starter": "\npublic class Main {\n    public static int route(String method,String path) {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "route(\"GET\",\"/items\") → 200",
+            "run": "System.out.println(Main.route(\"GET\",\"/items\"));",
+            "tests": [
+                [
+                    "Case 1: route(\"GET\",\"/items\") → 200",
+                    "Main.route(\"GET\",\"/items\")==200"
+                ],
+                ["Case 2: create", "Main.route(\"POST\",\"/items\")==201"],
+                [
+                    "Case 3: unsupported method",
+                    "Main.route(\"DELETE\",\"/items\")==405"
+                ],
+                [
+                    "Case 4: unknown path",
+                    "Main.route(\"GET\",\"/missing\")==404"
+                ]
+            ],
+            "hints": [
+                "Decide whether the resource path exists before examining the method.",
+                "Distinguish retrieval from creation."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The path identifies the target; the method describes the intended operation. A route can distinguish GET /items from POST /items even though both use the same path. Status 200 indicates success, 404 a missing resource, 405 an unsupported method for that route, and 400 invalid request input. A redirect tells the browser to make another request. Spring MVC provides annotations to map requests to methods; this exercise models only the routing decisions in ordinary Java. The real Spring project is in docs/architects-guild.md.",
+                    "code": "GET /items HTTP/1.1\nHost: localhost:8080\n\nHTTP/1.1 200 OK\nContent-Type: text/html\n\n<html>...</html>",
+                    "question": "Why is using GET to delete an item dangerous? What is the difference between 404 and 405?"
+                },
+                {
+                    "title": "A route combines method and resource",
+                    "text": "An HTTP path identifies a resource or endpoint, but the method determines what operation the client asks for. A server can return different responses for the same path and different methods. Real Spring controllers declare these combinations with annotations. This exercise only models response-selection logic; it does not start a server. In the external project, curl and browser network tools will let you inspect real responses.",
+                    "code": "// In a real Spring controller:\n// @GetMapping(\"/books\")\n// @PostMapping(\"/books\")\n// Different Java methods handle the two requests."
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "GET is intended to be safe, so browsers, caches and crawlers may retrieve links automatically. Deleting on GET risks unintended changes. 404 means the resource/route was not found; 405 means the method is not supported for a known route."
+                }
+            ]
+        },
+        {
+            "id": "48",
+            "chapter": 7,
+            "title": "The Stockroom Covenant",
+            "concept": "Domain invariants and validation",
+            "xp": 100,
+            "story": "The guild’s new inventory system allows sales only if the remaining stock respects the reserve threshold. A UI warning alone is not enough; every caller must follow the same rule.",
+            "lesson": "A domain invariant is a statement that must remain true after every valid operation. Validation at the browser improves usability, but a caller can bypass the browser and send a request directly. The service or domain model must enforce essential rules. In an inventory system, minimum and maximum stock describe allowed values, while a sale changes the current value. Validate all prerequisites before mutating stock. Later, database transactions and concurrency controls will protect updates made by multiple users.",
+            "task": "Return the remaining stock after a sale of positive quantity, provided it leaves at least reserve. Return -1 for invalid sales. Assume 0 <= reserve <= stock and all inputs fit in int.",
+            "starter": "\npublic class Main {\n    public static int afterSale(int stock,int reserve,int quantity) {\n        // Your code here\n        return -1;\n    }\n}\n",
+            "example": "afterSale(10,2,8) → 2",
+            "run": "System.out.println(Main.afterSale(10,2,8));",
+            "tests": [
+                ["Case 1: afterSale(10,2,8) → 2", "Main.afterSale(10,2,8)==2"],
+                ["Case 2: below reserve", "Main.afterSale(10,2,9)==-1"],
+                ["Case 3: zero quantity", "Main.afterSale(10,2,0)==-1"],
+                ["Case 4: ordinary", "Main.afterSale(10,2,3)==7"]
+            ],
+            "hints": [
+                "Calculate how much stock is available above the reserve.",
+                "Only calculate the new stock after validating the quantity."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The example compares the requested increase to remaining capacity, rather than blindly adding and hoping the result is valid. Express rules as predicates and test exact boundaries. A method that calculates a new quantity should distinguish success from failure without returning a misleading updated value. In the actual Spring project, the service can throw a domain exception, and the controller can translate it into a useful message.",
+                    "code": "static boolean canRefill(int stock, int amount, int capacity) {\n    return amount > 0 && amount <= capacity - stock;\n}",
+                    "question": "A form checks stock in JavaScript, then the user sends a manual POST with an invalid quantity. Where should rejection happen?"
+                },
+                {
+                    "title": "Test the invariant at the service boundary",
+                    "text": "An invalid request should not partially modify state. Check requirements before changing stock, and keep the essential rule in the domain/service layer. A form can offer helpful feedback, but other callers may bypass it. Later, a Spring transaction helps group database changes; concurrency still requires appropriate locking or update strategy. In this pure calculation, no shared state is mutated.",
+                    "code": "int stock = 12;\nint reserve = 4;\nint available = stock - reserve;\n// The business rule allows selling at most 8."
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "Rejection must occur in the server-side service/domain logic even if a browser already validates the quantity. For a stock value of 12 and reserve of 4, 8 is the exact allowed boundary."
+                }
+            ]
+        },
+        {
+            "id": "49",
+            "chapter": 7,
+            "title": "The View from the Guildhall",
+            "concept": "View models, data projection and presentation",
+            "xp": 100,
+            "story": "The guild’s stock page should show a readable label for each item without exposing storage details or changing the actual item. The view needs a representation tailored to its purpose.",
+            "lesson": "An entity represents persistent domain state. A DTO or view model carries data across a boundary without necessarily exposing the entire entity. A controller can ask a service for the data needed by a page and supply it to a template as model attributes. Thymeleaf renders server-side HTML using those attributes. This differs from Angular, where an API commonly returns JSON and the browser runs the component template. Both styles separate data from presentation, but rendering occurs in different places.",
+            "task": "Given a non-null map of names to nonnegative stock, return a new list of names whose stock is strictly below threshold, sorted alphabetically. Do not modify the map.",
+            "starter": "import java.util.*;\npublic class Main {\n    public static List<String> lowStock(Map<String,Integer> stock,int threshold) {\n        // Your code here\n        return new ArrayList<>();\n    }\n}\n",
+            "example": "lowStock({rope:2,gem:0,axe:3},3) → [gem,rope]",
+            "run": "System.out.println(Main.lowStock(java.util.Map.of(\"rope\",2,\"gem\",0,\"axe\",3),3));",
+            "tests": [
+                [
+                    "Case 1: lowStock({rope:2,gem:0,axe:3},3) → [gem,rope]",
+                    "Main.lowStock(java.util.Map.of(\"rope\",2,\"gem\",0,\"axe\",3),3).equals(java.util.List.of(\"gem\",\"rope\"))"
+                ],
+                [
+                    "Case 2: boundary excluded",
+                    "Main.lowStock(java.util.Map.of(\"x\",3),3).isEmpty()"
+                ],
+                [
+                    "Case 3: empty",
+                    "Main.lowStock(java.util.Map.of(),5).isEmpty()"
+                ]
+            ],
+            "hints": [
+                "A map entry exposes both its key and value.",
+                "Select the relevant entries, transform them into names, then sort."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The view derives a flag without modifying the underlying item. A template can use the flag to highlight the row rather than recalculate business rules in markup. Use th:text in Thymeleaf to render text with escaping; avoid constructing unescaped HTML from untrusted strings. In a real project, a list of view models can be added to a Model and displayed with th:each. This exercise practices the transformation in plain Java before you implement actual Spring MVC in the external expedition.",
+                    "code": "record Item(String name, int stock) {}\nrecord ItemView(String name, boolean lowStock) {}\nItem item = new Item(\"Rope\", 2);\nItemView view = new ItemView(item.name(), item.stock() < 3);",
+                    "question": "Why might it be unwise to expose a full database entity directly to every client? Where does a Thymeleaf template execute compared with Angular?"
+                },
+                {
+                    "title": "Projection is not persistence",
+                    "text": "A view model can contain derived values that do not exist as stored database columns. This lets the interface present meaningful labels without mutating an entity. As in SQL, a projection can select and transform only the fields relevant to the caller. In the Spring project, a controller supplies these projected values to Thymeleaf or to a JSON response; the underlying stock remains the source of truth.",
+                    "code": "record Summary(String name, String label) {}\nSummary s = new Summary(\"Lantern\", \"Available\");\n// The label describes the state; it is not the stock itself."
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "Exposing an entire entity may leak fields or tie the UI to database structure. Thymeleaf renders on the server; Angular typically renders its own components in the browser using data from an API."
+                }
+            ]
+        }
+    ]
+}

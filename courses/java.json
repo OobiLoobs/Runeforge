@@ -3,43 +3,82 @@
         {
             "id": 1,
             "title": "Fundamentals",
-            "description": "Awaken the first runes."
+            "description": "Learn the language of runes: program structure, types, control flow, arrays and text."
         },
         {
             "id": 2,
             "title": "Adventurer’s Inventory",
-            "description": "Master collections and trade."
+            "description": "Turn scattered supplies into reliable data structures and transactions."
         },
         {
             "id": 3,
             "title": "Adventurers",
-            "description": "Classes, objects and encapsulation."
+            "description": "Create independent objects, protect their state and understand references."
         },
         {
             "id": 4,
             "title": "Combat",
-            "description": "Inheritance and polymorphism."
+            "description": "Build extensible systems using inheritance, polymorphism and abstraction."
         },
         {
             "id": 5,
             "title": "Merchant’s Guild",
-            "description": "Interfaces and larger systems."
+            "description": "Express reliable contracts with interfaces, exceptions and tests."
         },
         {
             "id": 6,
             "title": "Dungeon",
-            "description": "Combine your skills in a larger adventure."
+            "description": "Combine functional programming, data handling and service design in a dungeon trial."
         }
     ],
     "quests": [
+        {
+            "id": "36",
+            "chapter": 1,
+            "title": "The Apprentice’s First Program",
+            "concept": "JDK, main, scope and documentation",
+            "xp": 100,
+            "story": "Before the guild opens its gates, an apprentice must learn how a Java program starts. The keeper needs a small calculation that can be called by other code.",
+            "lesson": "A Java source file declares classes and methods. javac translates source into bytecode in .class files; the JVM executes that bytecode, often compiling frequently executed paths to machine code. A standalone application starts at public static void main(String[] args). The JDK contains the compiler and runtime tools; the JVM is the engine, not the editor. In Runeforge, the generated RealmHarness has its own main and calls your public static methods, so your Main class need not contain a main method. A variable declared inside braces is visible only within its scope. Use lowerCamelCase for variables and methods, UpperCamelCase for classes, and meaningful names.",
+            "task": "Return the number of minutes in a nonnegative number of hours plus extra minutes (0..59).",
+            "starter": "\npublic class Main {\n    public static int duration(int hours,int minutes) {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "duration(2,15) → 135",
+            "run": "System.out.println(Main.duration(2,15));",
+            "tests": [
+                ["Case 1: duration(2,15) → 135", "Main.duration(2,15)==135"],
+                ["Case 2: only minutes", "Main.duration(0,9)==9"],
+                ["Case 3: zero", "Main.duration(0,0)==0"]
+            ],
+            "hints": [
+                "Convert the hours to the same unit as the other input.",
+                "Return the combined duration rather than printing it."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "Execution begins in main, initializes count, calls triple, creates a local number parameter, returns 9 and prints it. The local count is not visible inside triple; the caller passes its value explicitly. JavaDoc comments describe the contract of a method and can be turned into API documentation. Package declarations identify namespaces; import lets you use a type’s simple name. java.lang is implicitly imported, while java.util generally requires an import. Source files in ordinary projects follow the package directory layout.",
+                    "code": "public class Example {\n    public static void main(String[] args) {\n        int count = 3;\n        System.out.println(triple(count));\n    }\n    /** Returns three times the supplied number. */\n    static int triple(int number) {\n        return number * 3;\n    }\n}",
+                    "question": "What would happen if triple tried to read count directly? Why can the harness call a method that has no main?"
+                },
+                {
+                    "title": "Source code, compilation and execution are separate events",
+                    "text": "The compiler checks syntax and types. If compilation succeeds, the JVM still may encounter a runtime exception or the code may produce the wrong result. A method declared in a class does not automatically run just because the class exists. It runs when called, or in special lifecycle cases such as initialization. The main method is the entry point selected by the Java launcher, not a required method in every class.",
+                    "code": "public class Example {\n    static int value() { return 7; }\n    public static void main(String[] args) {\n        int answer = value();\n        System.out.println(answer);\n    }\n}"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "triple cannot read count because count is a local variable in main. The caller must pass it explicitly. Runeforge supplies a separate main method in its harness, which calls your methods directly."
+                }
+            ]
+        },
         {
             "id": "01",
             "chapter": 1,
             "title": "The First Spark",
             "concept": "Methods & arithmetic",
             "xp": 100,
-            "story": "A forgotten shrine awakens. Calculate the power of its first rune.",
-            "lesson": "A method accepts parameters and returns a value. An int represents a whole number. Use arithmetic to calculate the result, then return it.",
+            "story": "The shrine keeper hands you a slate with two numbers. Every apprentice has been writing a separate calculation for every rune. The keeper wants a single reusable spell: give it any base and multiplier, and it should produce the corresponding power. This is the first step from writing instructions to designing a small interface for other code.",
+            "lesson": "Think of a method as a contract between two pieces of a program. The caller supplies values; the implementation does not need to know where they came from. When doubleValue(6) runs, Java creates a local parameter named value containing 6. The expression value + value becomes 12, and return passes that result to the caller. The caller can store it, print it, or pass it to another method. A method declared int cannot silently return text. In Java, the compiler checks this contract before execution.",
             "task": "Implement runePower. Return base multiplied by multiplier.",
             "starter": "public class Main {\n    public static int runePower(int base, int multiplier) {\n        // Your code here\n        return 0;\n    }\n}",
             "example": "runePower(4, 3) → 12",
@@ -54,6 +93,11 @@
                 "Return an expression using both parameters."
             ],
             "sections": [
+                {
+                    "title": "The mental model",
+                    "text": "A method returning a value is different from a method producing a side effect. System.out.println writes to the console and returns no useful value. If you print 12 but return 0, the calling program still receives 0. In Runeforge, the harness calls your method directly; it is not trying to interpret what you wrote to the console. The public keyword makes the method accessible to the harness. Static means the method belongs to Main itself. Later, when we create adventurers with different health, instance methods will behave differently.",
+                    "question": "Imagine a shop using the result of a price method to deduct money. Why would printing the price instead of returning it make the shop harder to implement? Trace two calls with different values and explain why the first call does not change the second."
+                },
                 {
                     "title": "What a method actually does",
                     "text": "A method is a named operation. Parameters are inputs local to that operation; the return type is a promise about what the caller receives. Calling a method transfers execution to its body, then returns the result to the caller.",
@@ -74,13 +118,646 @@
             ]
         },
         {
+            "id": "17",
+            "chapter": 1,
+            "title": "The Coin Changer",
+            "concept": "Primitive types, casting and division",
+            "xp": 100,
+            "story": "At the guild mint, copper coins are converted into silver at a fixed rate. The mint must distinguish fractional calculations from whole coins.",
+            "lesson": "Java has distinct primitive numeric types: byte, short, int and long represent signed whole numbers; float and double represent approximate floating-point numbers. Unlike TypeScript number, int division discards the fractional part toward zero. Arithmetic involving a double produces a double; casting after integer division cannot recover the lost fraction. A widening conversion such as int to double is implicit; a narrowing conversion typically requires an explicit cast and can lose information. Use final for a value that should not be reassigned.",
+            "task": "Return the exact fractional number of silver coins for a nonnegative copper count; one silver equals 10 copper.",
+            "starter": "\npublic class Main {\n    public static double silver(int copper) {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "silver(15) → 1.5",
+            "run": "System.out.println(Main.silver(15));",
+            "tests": [
+                ["Case 1: silver(15) → 1.5", "Main.silver(15)==1.5"],
+                ["Case 2: silver(1) → 0.1", "Main.silver(1)==0.1"],
+                ["Case 3: silver(0) → 0", "Main.silver(0)==0"]
+            ],
+            "hints": [
+                "Check the types of both operands before dividing.",
+                "One operand needs to be floating-point."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "Casting the numerator before division changes the operation itself. Casting the result changes only its representation. This is why a calculation can be mathematically wrong even though all its types compile. Remainder (%) reports what remains after integer division. Avoid floating-point arithmetic for exact currency amounts in production; integer minor units or BigDecimal are better choices.",
+                    "code": "int a = 7;\nint b = 2;\nSystem.out.println(a / b); // 3\nSystem.out.println((double) a / b); // 3.5\nSystem.out.println((double) (a / b)); // 3.0",
+                    "question": "Predict -7 / 2 and -7 % 2. Why is integer division not always the same as flooring?"
+                },
+                {
+                    "title": "Choose the type before the operation",
+                    "text": "The result type is determined by the operands, not by the variable on the left. The assignment double average = 5 / 2 stores 2.0 because integer division happened first. The compiler is happy: converting 2 to double is legal. This is different from a type error and explains why arithmetic bugs can survive compilation. For large calculations, a long literal ends in L; 2_000_000_000 * 2 still overflows as int, while 2_000_000_000L * 2 is evaluated as long.",
+                    "code": "double wrong = 5 / 2;       // 2.0\ndouble right = 5 / 2.0;     // 2.5\nlong large = 2_000_000_000L * 2; // 4000000000"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "For -7 / 2, the result is -3, not -4; remainder is -1. Integer division truncates toward zero. When converting currency amounts, decide whether you need a fractional value, whole units, or both."
+                }
+            ]
+        },
+        {
+            "id": "44",
+            "chapter": 1,
+            "title": "The Surveyor’s Measure",
+            "concept": "Math API, expression order and rounding",
+            "xp": 100,
+            "story": "A surveyor measures the diagonal distance across a rectangular chamber. The guild needs enough rope to span it, so a fractional distance must round upward.",
+            "lesson": "Math is a utility class with static methods such as abs, min, max, pow, sqrt, floor, ceil and round. Unlike an instance method, Math.sqrt does not require a Math object. Each method has a specific contract and return type; sqrt returns double, ceil returns a double representing an integer-valued result, and round(double) returns long. Do not confuse rounding with truncating a cast. Multiplication occurs before addition unless parentheses change evaluation order.",
+            "task": "Return the minimum whole rope length needed to span a rectangle with nonnegative integer sides. Assume the rounded length fits in int.",
+            "starter": "\npublic class Main {\n    public static int ropeLength(int width,int height) {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "ropeLength(3,4) → 5",
+            "run": "System.out.println(Main.ropeLength(3,4));",
+            "tests": [
+                ["Case 1: ropeLength(3,4) → 5", "Main.ropeLength(3,4)==5"],
+                ["Case 2: fractional diagonal", "Main.ropeLength(2,2)==3"],
+                ["Case 3: one side zero", "Main.ropeLength(0,9)==9"]
+            ],
+            "hints": [
+                "Find a Math method that computes a hypotenuse.",
+                "Choose a rounding operation that never rounds a positive fractional distance downward."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The Pythagorean relationship gives a right triangle diagonal from the squared sides. Promoting one operand to double before multiplying avoids int overflow in that multiplication. Math.hypot(a,b) computes the Euclidean length more robustly than a naive square-and-sum. JavaDoc for a method documents its parameters, return type and special cases; read it before guessing what rounding means.",
+                    "code": "double length = Math.sqrt(3.0 * 3 + 4.0 * 4);\nSystem.out.println(length); // 5.0\nSystem.out.println(Math.ceil(4.2)); // 5.0\nSystem.out.println((int) 4.2); // 4",
+                    "question": "How do floor, ceil, round and cast differ for -2.7? Why would flooring a positive rope length be dangerous?"
+                },
+                {
+                    "title": "Read the return type before choosing a cast",
+                    "text": "Math.round(double) returns long and rounds to the nearest long, with ties toward positive infinity. Math.ceil returns double and rounds toward positive infinity; Math.floor rounds toward negative infinity. An int cast discards the fractional part. These operations answer different business questions. If you need enough material to cover an amount, rounding down is usually wrong.",
+                    "code": "System.out.println(Math.floor(-2.7)); // -3.0\nSystem.out.println(Math.ceil(-2.7));  // -2.0\nSystem.out.println(Math.round(-2.7)); // -3\nSystem.out.println((int) -2.7);       // -2"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "Flooring a positive diagonal of 2.8 to 2 would leave too little rope. Ceil expresses the required minimum whole length. Do the calculation with a type that can represent its intermediate values."
+                }
+            ]
+        },
+        {
+            "id": "18",
+            "chapter": 1,
+            "title": "The Scribe’s Ledger",
+            "concept": "Scanner and token input",
+            "xp": 100,
+            "story": "The scribe receives supply orders as text. Turn the tokens into usable numbers.",
+            "lesson": "Java separates text input from numeric values. Scanner reads tokens separated by whitespace by default. nextInt consumes a token as an integer; next returns a String token. nextLine reads the rest of the current line, which can be empty after nextInt because the newline remains. A Scanner can read System.in for a console program or a String for reproducible tests. Use the latter here because the current runner does not provide interactive stdin.",
+            "task": "Given a string containing exactly two integer tokens separated by whitespace, return their sum using Scanner.",
+            "starter": "import java.util.Scanner;\npublic class Main {\n    public static int readOrder(String input) {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "readOrder(\"4 7\") → 11",
+            "run": "System.out.println(Main.readOrder(\"4 7\"));",
+            "tests": [
+                [
+                    "Case 1: readOrder(\"4 7\") → 11",
+                    "Main.readOrder(\"4 7\")==11"
+                ],
+                [
+                    "Case 2: newlines and negatives",
+                    "Main.readOrder(\"-2\\n5\")==3"
+                ],
+                ["Case 3: zero", "Main.readOrder(\"0 0\")==0"]
+            ],
+            "hints": [
+                "Create a Scanner over the input string.",
+                "Read two numeric tokens in order."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The scanner maintains its position. Each read advances that position, so calling nextInt twice reads two different tokens. hasNextInt can check whether the next token can be read as an int. A malformed token causes InputMismatchException if you read it as an int. A scanner wrapping a string can be closed safely; closing a scanner wrapping System.in also closes the underlying stream.",
+                    "code": "Scanner sc = new Scanner(\"rope 8\\nlantern 3\");\nString item = sc.next();\nint quantity = sc.nextInt();\nSystem.out.println(item + \": \" + quantity);",
+                    "question": "After nextInt on \"12\nhello\", what does nextLine return? What would a second nextLine return?"
+                },
+                {
+                    "title": "Input is a sequence, not a collection of independent values",
+                    "text": "A scanner has a cursor. Each call advances it, so checking the input twice by reading it twice can accidentally consume an extra token. hasNextInt examines the next token without consuming it. For a mixed format, choose token reads or line reads deliberately and document which parts of the input are expected to contain spaces.",
+                    "code": "Scanner reader = new Scanner(\"8 12\");\nSystem.out.println(reader.hasNextInt()); // true\nint first = reader.nextInt();  // 8\nint second = reader.nextInt(); // 12"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "After nextInt on \"12\\nhello\", the first nextLine returns an empty string (it consumes the remaining newline); the second returns hello. You can explicitly consume a leftover newline when switching input styles."
+                }
+            ]
+        },
+        {
+            "id": "45",
+            "chapter": 1,
+            "title": "The Quartermaster’s Console",
+            "concept": "Scanner line input, print and main",
+            "xp": 100,
+            "story": "A quartermaster enters a full item name followed by its count on the next line. The console should print a clean receipt instead of echoing the raw input.",
+            "lesson": "Most real console Java programs create Scanner(System.in) inside main. Scanner(System.in) reads from standard input, while Scanner(String) reads a fixed string. When you read a full item name, use nextLine rather than next, because names can contain spaces. After a line read, a later nextInt can read a numeric token on the next line. In a normal application, System.out.print writes text without a newline, println appends a newline, and printf formats a string with arguments. %n inserts the platform line separator. The Runeforge harness deliberately supplies a string instead of interactive standard input, and captures your output for this lab.",
+            "task": "Implement receipt. Read a full item name on the first line and an integer on the second line, then print exactly \"<name>: <count>\" followed by a newline. Do not return a value.",
+            "starter": "import java.util.Scanner;\npublic class Main {\n    public static void receipt(String input) {\n        // Your code here\n        // Print the receipt here.\n    }\n}\n",
+            "example": "receipt(\"Silver Shield\\n4\") prints Silver Shield: 4",
+            "run": "Main.receipt(\"Silver Shield\\n4\");",
+            "tests": [
+                [
+                    "Case 1: receipt(\"Silver Shield\\n4\") prints Silver Shield: 4",
+                    "java.util.stream.Stream.of(1).allMatch(n->{var old=System.out;var buf=new java.io.ByteArrayOutputStream();try{System.setOut(new java.io.PrintStream(buf));Main.receipt(\"Silver Shield\\n4\");}finally{System.setOut(old);}return buf.toString().equals(\"Silver Shield: 4\"+System.lineSeparator());})"
+                ],
+                [
+                    "Case 2: zero count",
+                    "java.util.stream.Stream.of(1).allMatch(n->{var old=System.out;var buf=new java.io.ByteArrayOutputStream();try{System.setOut(new java.io.PrintStream(buf));Main.receipt(\"Rope\\n0\");}finally{System.setOut(old);}return buf.toString().equals(\"Rope: 0\"+System.lineSeparator());})"
+                ]
+            ],
+            "hints": [
+                "Use nextLine for the item name, not next.",
+                "Use println or printf with the required format."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The first nextLine consumes the entire first line, including its spaces and its terminating newline. nextInt then consumes the number on the next line. If you instead used next(), you would receive only Silver and nextInt would try to parse Shield. This is a good example of a program that is syntactically correct but whose assumptions about the data are wrong. In a real IDE, put the same operations in main and use System.in, then type input manually.",
+                    "code": "Scanner input = new Scanner(\"Silver Shield\\n4\");\nString item = input.nextLine();\nint count = input.nextInt();\nSystem.out.printf(\"%s x%d%n\", item, count);",
+                    "question": "How does print differ from println? What if the first line contains three words?"
+                },
+                {
+                    "title": "Console output is a side effect with a contract",
+                    "text": "A void method can still do useful work, such as printing, mutating an object or writing a file. In this exercise the test harness temporarily captures System.out and checks the exact text, including the line separator. In normal projects, separating a formatting method that returns String from a method that prints it can make testing easier. However, this quest deliberately practices a void method and console I/O.",
+                    "code": "System.out.print(\"A\");\nSystem.out.println(\"B\");\nSystem.out.println(\"C\");\n// output: AB on the first line, C on the next"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "print does not append a newline, println does. nextLine reads all words on the first line; the number on the next line can then be parsed with nextInt."
+                }
+            ]
+        },
+        {
+            "id": "19",
+            "chapter": 1,
+            "title": "The Moon Clock",
+            "concept": "Formatting, Math and remainder",
+            "xp": 100,
+            "story": "A watchkeeper needs a readable clock display instead of raw minute counts.",
+            "lesson": "Formatting is a presentation operation: it converts values to text without changing their numerical meaning. String.format uses a format string and arguments. %d formats an integer, %02d pads to at least two digits, %.2f prints two fractional digits, and %s formats text. Locale affects some formats; Locale.ROOT gives predictable decimal notation. Integer division and remainder can split a quantity into larger units and leftovers.",
+            "task": "Convert nonnegative minutes into hours and minutes in H:MM format. Hours may exceed 24.",
+            "starter": "\npublic class Main {\n    public static String clock(int minutes) {\n        // Your code here\n        return \"\";\n    }\n}\n",
+            "example": "clock(65) → \"1:05\"",
+            "run": "System.out.println(Main.clock(65));",
+            "tests": [
+                [
+                    "Case 1: clock(65) → \"1:05\"",
+                    "Main.clock(65).equals(\"1:05\")"
+                ],
+                [
+                    "Case 2: clock(0) → \"0:00\"",
+                    "Main.clock(0).equals(\"0:00\")"
+                ],
+                [
+                    "Case 3: clock(1500) → \"25:00\"",
+                    "Main.clock(1500).equals(\"25:00\")"
+                ]
+            ],
+            "hints": [
+                "Separate complete hours from remaining minutes.",
+                "Use a format specifier that pads the minutes."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The precision controls the displayed result, not the stored double. Formatting is not the same as rounding a value for subsequent calculation. For a duration of 125 seconds, division by 60 gives 2 whole minutes and remainder gives 5 seconds. Padding makes the output easier to scan.",
+                    "code": "String label = String.format(java.util.Locale.ROOT, \"%s: %.2f\", \"Fuel\", 3.456);\nSystem.out.println(label); // Fuel: 3.46",
+                    "question": "What does %02d do with 123? Does it truncate the value?"
+                },
+                {
+                    "title": "Separate data from its display",
+                    "text": "A number may have several valid presentations. A double can be printed as 3.00 while still being the same numerical value as 3. The formatted result is a string and should not become the new numeric source of truth. You can use System.out.printf when the goal is console output or String.format when a method must return formatted text.",
+                    "code": "double weight = 3.0;\nString label = String.format(java.util.Locale.ROOT, \"%.2f kg\", weight);\nSystem.out.println(label); // 3.00 kg"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "Formatting with %02d sets a minimum width, so 123 remains 123. Formatting does not truncate it. This distinction is particularly useful when you eventually render quantities, prices and dates in a web application."
+                }
+            ]
+        },
+        {
+            "id": "05",
+            "chapter": 1,
+            "title": "The Gatekeeper",
+            "concept": "Boolean logic and conditionals",
+            "xp": 100,
+            "story": "The northern gate has two ways to admit a traveler: ordinary credentials or guild membership. The guard has been treating those conditions as interchangeable and turning legitimate travelers away. You must translate a sentence into logic without accidentally changing its meaning.",
+            "lesson": "Comparisons such as >= produce boolean values. The boundary is part of the requirement: at least five includes five. Logical AND requires both operands; OR requires at least one. Parentheses make the grouping visible to a reader, even when Java precedence already gives the same result. Java evaluates && and || from left to right and may skip the second operand. For example, text != null && !text.isEmpty() safely avoids calling a method on null.",
+            "task": "Implement canEnter. A traveler may enter if their level is at least 5 and they possess a permit, or if they are a guild member regardless of level or permit.",
+            "starter": "public class Main {\n    public static boolean canEnter(int level, boolean hasPermit, boolean guildMember) {\n        // Your code here\n        return false;\n    }\n}",
+            "example": "canEnter(5, true, false) → true\ncanEnter(4, true, false) → false",
+            "run": "System.out.println(Main.canEnter(5,true,false));",
+            "tests": [
+                ["Boundary level", "Main.canEnter(5,true,false)"],
+                ["Below level", "!Main.canEnter(4,true,false)"],
+                ["Missing permit", "!Main.canEnter(10,false,false)"],
+                ["Guild exception", "Main.canEnter(1,false,true)"]
+            ],
+            "hints": [
+                "Separate the normal admission rule from the exception.",
+                "Use >= for the level boundary. Which operator requires two conditions to hold, and which allows either route?"
+            ],
+            "sections": [
+                {
+                    "title": "The mental model",
+                    "text": "Do not confuse a sequence of separate if statements with alternatives in an if/else chain. Separate statements can both execute. An else belongs to the corresponding if and runs only if that test was false. For a boolean result, you can often return the condition itself. Naming intermediate conditions can improve readability when a rule has multiple routes.",
+                    "question": "Make a truth table for a library that lends a book to people with a card and no overdue books, or to staff. Which single test proves the staff exception? Which test checks an exact threshold?"
+                },
+                {
+                    "title": "Comparisons produce booleans",
+                    "text": "The expression score >= 50 evaluates to true at 50, whereas score > 50 does not. Choosing the wrong operator is a common source of boundary bugs. A boolean variable can be used directly without comparing it to true.",
+                    "code": "boolean qualified = score >= 50;\nif (qualified) {\n    System.out.println(\"Qualified\");\n}",
+                    "question": "What would happen at exactly 50 if the operator were >?"
+                },
+                {
+                    "title": "Combining independent rules",
+                    "text": "&& means both conditions must be true; || means at least one must be true. && has higher precedence than ||, but parentheses make the business rule explicit. The ! operator reverses a boolean. The operators short-circuit: the right side is skipped when the left already determines the result.",
+                    "code": "boolean mayBorrow = (hasCard && !overdue) || staff;",
+                    "question": "If staff is true, what happens when hasCard is false?"
+                },
+                {
+                    "title": "Return the condition directly",
+                    "text": "A method returning boolean can return a comparison rather than using if/else to return true or false. Branching is useful when the two paths perform different work, but a direct expression is often clearer for a simple rule.",
+                    "code": "static boolean isEven(int n) {\n    return n % 2 == 0;\n}",
+                    "question": "Which input combinations would you test to prove each part of the rule?"
+                }
+            ]
+        },
+        {
+            "id": "20",
+            "chapter": 1,
+            "title": "The Elemental Dial",
+            "concept": "switch and branching",
+            "xp": 100,
+            "story": "A rune dial chooses which element to summon. Each symbol has a distinct meaning.",
+            "lesson": "An if/else chain is useful for ranges or arbitrary conditions. A switch is useful when selecting from discrete values. Traditional colon cases can fall through unless you use break or return. Modern arrow cases avoid accidental fall-through and a switch expression can produce a value. Default handles unmatched input. This is not a replacement for all conditions: deciding whether a number lies between two thresholds is usually clearer with if.",
+            "task": "Return 3 for \"fire\", 5 for \"ice\", 7 for \"wind\", and -1 for any other non-null string. Use switch.",
+            "starter": "\npublic class Main {\n    public static int element(String name) {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "element(\"fire\") → 3",
+            "run": "System.out.println(Main.element(\"fire\"));",
+            "tests": [
+                ["Case 1: element(\"fire\") → 3", "Main.element(\"fire\")==3"],
+                ["Case 2: ice", "Main.element(\"ice\")==5"],
+                ["Case 3: wind", "Main.element(\"wind\")==7"],
+                ["Case 4: unknown", "Main.element(\"water\")==-1"]
+            ],
+            "hints": [
+                "Select on the string itself.",
+                "Include a default branch."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "Each case compares the selector against a constant. With colon syntax, the flow continues to the next statement even if it belongs to another case. A return from a method also prevents fall-through. Modern Java lets you write return switch (command) { case \"open\" -> 1; default -> 0; }; when each case yields a value.",
+                    "code": "switch (command) {\n    case \"open\": System.out.println(\"Opening\"); break;\n    case \"close\": System.out.println(\"Closing\"); break;\n    default: System.out.println(\"Unknown\");\n}",
+                    "question": "Why would a switch be awkward for checking whether health is below 20?"
+                },
+                {
+                    "title": "A branch is a decision about one path",
+                    "text": "An else-if chain stops checking as soon as a condition matches. Independent if statements each get a chance to execute. This distinction can cause a surprising result when ranges overlap. A switch expression is best for distinct fixed alternatives, and its cases must cover the possible selector values (typically using default for a string).",
+                    "code": "int temperature = 35;\nif (temperature >= 30) {\n    System.out.println(\"Hot\");\n} else if (temperature >= 20) {\n    System.out.println(\"Warm\");\n}"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "A range such as health below 20 has many possible values, so if is clearer than listing them as switch cases. Think about whether the requirement describes a range or named alternatives."
+                }
+            ]
+        },
+        {
+            "id": "21",
+            "chapter": 1,
+            "title": "The Endless Stair",
+            "concept": "while, do-while and termination",
+            "xp": 100,
+            "story": "A stairway consumes energy on each step. A traveler must stop before attempting a step they cannot afford.",
+            "lesson": "A while loop tests its condition before executing its body; a do-while tests afterward and therefore runs at least once. A for loop is convenient when initialization, condition and update belong together. A loop terminates only if some state change can make its condition false, or execution leaves via break or return. A useful way to reason about a loop is to identify its invariant and the quantity that moves toward termination.",
+            "task": "Using a while loop, count how many steps can be paid for with energy >= 0 and cost > 0. Deduct cost for each step.",
+            "starter": "\npublic class Main {\n    public static int steps(int energy,int cost) {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "steps(11,3) → 3",
+            "run": "System.out.println(Main.steps(11,3));",
+            "tests": [
+                ["Case 1: steps(11,3) → 3", "Main.steps(11,3)==3"],
+                ["Case 2: zero steps", "Main.steps(0,2)==0"],
+                ["Case 3: exact", "Main.steps(6,3)==2"]
+            ],
+            "hints": [
+                "Test whether you can afford one more step before executing it.",
+                "Keep a counter outside the loop."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "At the start of every iteration fuel is nonnegative. The condition checks whether another action is affordable. The update reduces fuel by a positive amount, so the loop cannot run forever. A do-while would be wrong when a traveler might begin with insufficient fuel because it would execute the action once regardless.",
+                    "code": "int fuel = 7;\nwhile (fuel >= 2) {\n    fuel -= 2;\n}\nSystem.out.println(fuel); // 1",
+                    "question": "What happens if the step cost is zero? Why does the contract exclude that input?"
+                },
+                {
+                    "title": "Prove progress before adding complexity",
+                    "text": "A common loop bug is updating the wrong variable or forgetting the update altogether. Trace the initial state and the condition, then write what changes after one iteration. For the separate fuel example, the trace is 7 → 5 → 3 → 1; the next check fails. This is a simple proof of termination. In a do-while loop, even an initially false condition cannot prevent the first execution.",
+                    "code": "int attempts = 0;\ndo {\n    attempts++;\n} while (attempts < 1);\nSystem.out.println(attempts); // 1"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "A cost of zero never decreases energy, so the while condition could remain true forever. The positive cost precondition guarantees a decreasing value and prevents that failure."
+                }
+            ]
+        },
+        {
+            "id": "37",
+            "chapter": 1,
+            "title": "The Broken Compass",
+            "concept": "Debugging and indexed arrays",
+            "xp": 100,
+            "story": "A compass records distances along a route, but its readings contain gaps. A previous apprentice left a loop that accidentally skips the first reading.",
+            "lesson": "Debugging is the process of finding the cause of observed incorrect behavior. Compilation errors indicate source that violates language rules; runtime exceptions interrupt execution; logic bugs produce incorrect results despite valid syntax. Begin with a reproducible case, form a hypothesis and inspect values at the point where the behavior first diverges. Array indices run from zero to length - 1. Accessing index length throws ArrayIndexOutOfBoundsException. An indexed for loop is a compact way to visit every valid index.",
+            "task": "Return the index of the first maximum value in a nonempty int array. Use an indexed loop.",
+            "starter": "\npublic class Main {\n    public static int maxIndex(int[] readings) {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "maxIndex([2,9,4]) → 1",
+            "run": "System.out.println(Main.maxIndex(new int[]{2,9,4}));",
+            "tests": [
+                [
+                    "Case 1: maxIndex([2,9,4]) → 1",
+                    "Main.maxIndex(new int[]{2,9,4})==1"
+                ],
+                [
+                    "Case 2: ties keep first",
+                    "Main.maxIndex(new int[]{1,5,5})==1"
+                ],
+                [
+                    "Case 3: negative readings",
+                    "Main.maxIndex(new int[]{-8,-3,-6})==1"
+                ],
+                ["Case 4: one element", "Main.maxIndex(new int[]{4})==0"]
+            ],
+            "hints": [
+                "Keep the index of the best reading so far.",
+                "Compare the current reading with the reading at the saved index; use strict comparison for ties."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The loop initializes i once, tests i < length before each iteration, executes the body, and increments i. The final check at i == length is false. A breakpoint or temporary print can confirm the indices visited; remove debugging prints after isolating the issue. In an IDE, step into enters a method, step over executes its call without entering, and step out returns to the caller. Use a small case that exposes the boundary.",
+                    "code": "int[] distances = {4, 9, 2};\nfor (int i = 0; i < distances.length; i++) {\n    System.out.println(i + \": \" + distances[i]);\n}",
+                    "question": "What happens with an empty array if the condition is i <= distances.length? Why might an off-by-one bug only appear on one-element input?"
+                },
+                {
+                    "title": "Keep the best candidate, not just its value",
+                    "text": "In a search for the maximum element, the result might be the value itself or its index. If later code needs to know where the maximum occurred, keep its index and compare values through that index. Starting with index 0 works under a nonempty-array contract and handles all-negative inputs; initializing a maximum to zero would be wrong if every value were negative.",
+                    "code": "int[] readings = {-5, -1, -3};\nint first = readings[0];\nSystem.out.println(first); // -5, not 0"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "For an empty array, i <= length is true at i = 0, but no valid index exists. A one-element array is also useful for exposing loops that start at the wrong index or never initialize their candidate."
+                }
+            ]
+        },
+        {
+            "id": "06",
+            "chapter": 1,
+            "title": "The Lantern Watch",
+            "concept": "Loops and accumulation",
+            "xp": 100,
+            "story": "At the watchtower, the keeper records fuel remaining in a line of lanterns. Once a lantern goes dark, the patrol cannot continue. Fuel beyond that point is irrelevant to the report. This is a problem about the order in which a program visits data, not merely the sum of a collection.",
+            "lesson": "A loop has an evolving state. An accumulator outside the loop remembers contributions from earlier iterations. For an array, the enhanced for loop visits elements in index order. An indexed loop exposes the position, useful for comparing neighbors or modifying slots. The invariant of a running sum is that before each iteration, total equals the sum of values accepted so far. Use that mental model to decide where an update belongs.",
+            "task": "Implement fuelBeforeEmpty. Sum the positive fuel amounts in an int array, stopping at the first value equal to zero or below. Do not include later values. Return 0 for an empty array.",
+            "starter": "public class Main {\n    public static int fuelBeforeEmpty(int[] amounts) {\n        // Your code here\n        return 0;\n    }\n}",
+            "example": "fuelBeforeEmpty(new int[]{3, 7, 0, 9}) → 10",
+            "run": "System.out.println(Main.fuelBeforeEmpty(new int[]{3,7,0,9}));",
+            "tests": [
+                [
+                    "Stops at zero",
+                    "Main.fuelBeforeEmpty(new int[]{3,7,0,9})==10"
+                ],
+                [
+                    "Stops at negative",
+                    "Main.fuelBeforeEmpty(new int[]{2,-1,8})==2"
+                ],
+                ["No stop", "Main.fuelBeforeEmpty(new int[]{1,4})==5"],
+                ["Empty", "Main.fuelBeforeEmpty(new int[]{})==0"],
+                ["Stops immediately", "Main.fuelBeforeEmpty(new int[]{0,9})==0"]
+            ],
+            "hints": [
+                "An accumulator should be initialized before the loop.",
+                "Check the stopping condition before updating the total. What statement exits a loop?"
+            ],
+            "sections": [
+                {
+                    "title": "The mental model",
+                    "text": "break exits the nearest enclosing loop; continue jumps to the next iteration; return leaves the entire method. The difference matters when a later value would otherwise qualify. If you add a value before testing a stop condition, the stopping value may contaminate the total. If you initialize the total inside the body, it resets on every iteration. Empty inputs are natural tests for the initial accumulator.",
+                    "question": "Trace a separate example: a miner adds ore weights until a broken cart marked -1 appears. For [4, 2, -1, 8], write the accumulator before and after each visited value. Which values are never inspected?"
+                },
+                {
+                    "title": "Arrays and iteration",
+                    "text": "An array has a fixed length and indexed elements starting at zero. An enhanced for loop retrieves each value in order without requiring an index. Use an indexed for loop when you need the element position or to update the array itself.",
+                    "code": "int[] charges = {2, 4, 6};\nfor (int charge : charges) {\n    System.out.println(charge);\n}",
+                    "question": "What happens when the array has no elements?"
+                },
+                {
+                    "title": "Accumulators and scope",
+                    "text": "An accumulator is declared outside a loop so its value survives each iteration. Updating it with += adds to the prior value. If you redeclare it inside the loop, each iteration starts from scratch.",
+                    "code": "int total = 0;\nfor (int charge : charges) {\n    total += charge;\n}",
+                    "question": "Trace the value of total after each iteration."
+                },
+                {
+                    "title": "Stopping versus skipping",
+                    "text": "break exits the nearest loop, whereas continue skips only the current iteration. Return exits the whole method. The placement of the stopping check relative to the accumulation determines whether the stopping value is included.",
+                    "code": "for (int n : charges) {\n    if (n < 0) continue;\n    System.out.println(n);\n}",
+                    "question": "Why would continue not satisfy a requirement to ignore all values after a sentinel?"
+                }
+            ]
+        },
+        {
+            "id": "22",
+            "chapter": 1,
+            "title": "The Cartographer’s Grid",
+            "concept": "Two-dimensional arrays and nested loops",
+            "xp": 100,
+            "story": "The cartographer draws dungeon rooms as rows of tiles. You need to count the marked rooms even when rows have different lengths.",
+            "lesson": "A Java two-dimensional array is an array whose elements are arrays. Unlike a fixed rectangular mathematical matrix, Java permits different row lengths. grid.length is the number of rows and grid[r].length is the number of elements in that row. Nested loops visit each row and then each cell. The number of inner iterations depends on the current row.",
+            "task": "Count cells equal to 1 in a possibly ragged non-null grid with non-null rows.",
+            "starter": "\npublic class Main {\n    public static int marked(int[][] grid) {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "marked({{1,0},{1}}) → 2",
+            "run": "System.out.println(Main.marked(new int[][]{{1,0},{1}}));",
+            "tests": [
+                [
+                    "Case 1: marked({{1,0},{1}}) → 2",
+                    "Main.marked(new int[][]{{1,0},{1}})==2"
+                ],
+                ["Case 2: empty", "Main.marked(new int[][]{})==0"],
+                ["Case 3: ragged", "Main.marked(new int[][]{{},{1,1,2}})==2"]
+            ],
+            "hints": [
+                "Visit rows before visiting their cells.",
+                "Only increment when a cell equals the marker."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The inner counter must restart for each row. Using tiles[0].length for every row assumes a rectangular array and may cause an ArrayIndexOutOfBoundsException. Enhanced for loops are simpler when coordinates are not needed. Java arrays are references, so assigning one row to a variable does not copy it.",
+                    "code": "int[][] tiles = {{1, 2}, {3}};\nfor (int r = 0; r < tiles.length; r++) {\n    for (int c = 0; c < tiles[r].length; c++) {\n        System.out.println(tiles[r][c]);\n    }\n}",
+                    "question": "How many cells are visited in {{1}, {}, {2,3}}? What happens for an empty outer array?"
+                },
+                {
+                    "title": "Use coordinates only when you need coordinates",
+                    "text": "A nested enhanced loop is excellent for visiting values, but it hides row and column indices. An indexed loop is necessary when the location of a cell is part of the output or when you need to replace a cell. The choice is driven by the required information, not by which loop looks more impressive.",
+                    "code": "int[][] board = {{4, 2}, {7}};\nboard[0][1] = 9;\n// board is now {{4, 9}, {7}}"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "For {{1}, {}, {2, 3}}, three cells are visited. Empty rows naturally require zero inner iterations, and an empty outer array requires no iterations at all. No special indexing is needed to handle either case."
+                }
+            ]
+        },
+        {
+            "id": "07",
+            "chapter": 1,
+            "title": "The Inscription",
+            "concept": "Strings and normalization",
+            "xp": 100,
+            "story": "A stone door recognizes a passphrase, but traveling scholars use different capitalization and spacing. The inscription must recognize equivalent text without accidentally accepting a different password. This teaches the distinction between object identity and value equality.",
+            "lesson": "String objects are immutable. Methods like strip, substring and toLowerCase return a string rather than modifying the original. A variable holds a reference to the string, and assigning the returned value changes that variable’s reference. Java == on references asks whether they point to the same object. equals asks whether String contents match. Interned literals can make == appear to work in small examples, which is why this bug can be confusing.",
+            "task": "Implement matchesPassphrase. Remove leading and trailing whitespace using strip, then compare the two strings ignoring case. Inputs are non-null.",
+            "starter": "public class Main {\n    public static boolean matchesPassphrase(String entered, String expected) {\n        // Your code here\n        return false;\n    }\n}",
+            "example": "matchesPassphrase(\"  Silver Moon \", \"silver moon\") → true",
+            "run": "System.out.println(Main.matchesPassphrase(\"  Silver Moon \",\"silver moon\"));",
+            "tests": [
+                [
+                    "Case and spaces",
+                    "Main.matchesPassphrase(\"  Silver Moon \",\"silver moon\")"
+                ],
+                ["Both trimmed", "Main.matchesPassphrase(\"oak\",\" OAK \")"],
+                ["Different text", "!Main.matchesPassphrase(\"oak\",\"ash\")"],
+                [
+                    "Distinct objects",
+                    "Main.matchesPassphrase(new String(\"oak\"),new String(\"oak\"))"
+                ],
+                ["Empty normalized", "Main.matchesPassphrase(\"   \",\"\")"]
+            ],
+            "hints": [
+                "Look at strip() and equalsIgnoreCase().",
+                "String methods return new values. Normalize both inputs before comparing them."
+            ],
+            "sections": [
+                {
+                    "title": "The mental model",
+                    "text": "Normalization is a deliberate policy. strip removes leading and trailing whitespace, not spaces between words. equalsIgnoreCase compares without case sensitivity but does not remove whitespace. Calling a normalization method and ignoring its return value leaves your variable unchanged. Production systems may also need Unicode normalization or locale-sensitive handling; neither is required by this exercise.",
+                    "question": "What happens if two separately constructed String objects contain the same letters? Which comparison checks content? Try tracing a string with two interior spaces and explain why stripping it should not collapse those spaces."
+                },
+                {
+                    "title": "Reference equality and value equality",
+                    "text": "Two different String objects can contain the same text. == asks whether the references identify the same object; equals asks whether the contents match. String interning can make == appear to work in simple examples, which hides the bug.",
+                    "code": "String a = new String(\"rune\");\nString b = new String(\"rune\");\nSystem.out.println(a == b);      // false\nSystem.out.println(a.equals(b)); // true",
+                    "question": "Why might testing only string literals conceal an incorrect == comparison?"
+                },
+                {
+                    "title": "Immutability",
+                    "text": "Calling strip does not change the original string. It returns a result which you must use or assign. equalsIgnoreCase compares strings without requiring you to manually convert their case.",
+                    "code": "String label = \"  torch  \";\nString clean = label.strip();\n// label still contains its original spaces.",
+                    "question": "If you call label.strip() without storing the result, what does label contain?"
+                },
+                {
+                    "title": "Define the normalization rule",
+                    "text": "Removing leading and trailing whitespace is different from removing all spaces. A phrase with an internal space is not necessarily the same as a phrase without it. Follow the stated contract rather than normalizing more aggressively than required.",
+                    "code": "\"ice rune\".equalsIgnoreCase(\"icerune\") // false",
+                    "question": "Should empty strings match after normalization? Read the assignment contract."
+                }
+            ]
+        },
+        {
+            "id": "23",
+            "chapter": 1,
+            "title": "The Rune Cipher",
+            "concept": "char, substring and StringBuilder",
+            "xp": 100,
+            "story": "An archivist extracts only letters from inscriptions without losing their original order.",
+            "lesson": "A char represents a UTF-16 code unit, written with single quotes. A String is a sequence of such units and uses double quotes. charAt(i) accesses one unit, substring(start,end) includes start but excludes end, and length gives the number of units. Character provides predicates such as isDigit and isLetter. For repeated text construction, StringBuilder is mutable and avoids creating a new immutable string at each append. Supplementary Unicode characters occupy two char units; this quest uses ASCII.",
+            "task": "Return only ASCII letters from a non-null ASCII input, preserving their case and order.",
+            "starter": "\npublic class Main {\n    public static String letters(String text) {\n        // Your code here\n        return \"\";\n    }\n}\n",
+            "example": "letters(\"A1b-2\") → \"Ab\"",
+            "run": "System.out.println(Main.letters(\"A1b-2\"));",
+            "tests": [
+                [
+                    "Case 1: letters(\"A1b-2\") → \"Ab\"",
+                    "Main.letters(\"A1b-2\").equals(\"Ab\")"
+                ],
+                ["Case 2: empty", "Main.letters(\"\").isEmpty()"],
+                ["Case 3: punctuation", "Main.letters(\"!? 9\").isEmpty()"]
+            ],
+            "hints": [
+                "Inspect each character.",
+                "Append accepted characters to a builder and convert once at the end."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The loop examines each character independently. append changes the builder, while toString produces the final immutable String. If you need a substring, remember that the end index is exclusive. For example \"rune\".substring(1,3) is \"un\".",
+                    "code": "StringBuilder out = new StringBuilder();\nfor (char c : \"a1b2\".toCharArray()) {\n    if (Character.isDigit(c)) out.append(c);\n}\nSystem.out.println(out.toString()); // 12",
+                    "question": "What is \"forge\".charAt(0)? What substring gives the last two characters?"
+                },
+                {
+                    "title": "Build a string deliberately",
+                    "text": "String concatenation is fine for combining a few values. Repeatedly appending to a String in a loop can allocate many intermediate strings because strings cannot be modified. StringBuilder keeps mutable state until you request a final String. In real applications, choose a builder when constructing longer output incrementally, and use simple concatenation for a short expression.",
+                    "code": "StringBuilder names = new StringBuilder();\nnames.append(\"Ada\");\nnames.append(\" & \");\nnames.append(\"Lin\");\nSystem.out.println(names.toString()); // Ada & Lin"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "\"forge\".charAt(0) is f, and substring(3, 5) is ge. An exclusive end index can equal the string length; charAt(length) is invalid."
+                }
+            ]
+        },
+        {
+            "id": "24",
+            "chapter": 1,
+            "title": "The Dice of Fate",
+            "concept": "Random and inclusive ranges",
+            "xp": 100,
+            "story": "The tavern’s dice must produce values from one to the number of faces. The guild also wants reproducible tests.",
+            "lesson": "Random.nextInt(bound) returns a pseudorandom integer from zero inclusive to bound exclusive. To shift a range, add its lower bound. To generate values from low to high inclusive, the width is high - low + 1, provided it fits in int. A seeded Random produces a repeatable sequence for the same calls; this allows tests to compare behavior without guessing random outcomes. It is not a cryptographic random generator.",
+            "task": "Roll one die with faces > 0 using the supplied Random instance. Return a value in 1..faces; make exactly one nextInt call.",
+            "starter": "import java.util.Random;\npublic class Main {\n    public static int roll(Random rng,int faces) {\n        // Your code here\n        return 0;\n    }\n}\n",
+            "example": "roll(new Random(42), 6) → 3 (deterministic with that seed)",
+            "run": "System.out.println(Main.roll(new java.util.Random(42),6));",
+            "tests": [
+                [
+                    "Case 1: roll with one face → 1",
+                    "Main.roll(new java.util.Random(5),1)==1"
+                ],
+                [
+                    "Case 2: seeded six-face die",
+                    "Main.roll(new java.util.Random(42),6)==1+new java.util.Random(42).nextInt(6)"
+                ],
+                [
+                    "Case 3: seeded twenty-face die",
+                    "Main.roll(new java.util.Random(7),20)==1+new java.util.Random(7).nextInt(20)"
+                ]
+            ],
+            "hints": [
+                "nextInt starts at zero.",
+                "Shift the generated result by one."
+            ],
+            "sections": [
+                {
+                    "title": "A worked example",
+                    "text": "The bound is a count of possible outcomes, not the largest output. A six-sided die has six possible values but nextInt(6) includes zero and excludes six. Accepting Random as a parameter also separates the dice logic from how randomness is created. Later this same dependency pattern helps test services.",
+                    "code": "Random rng = new Random(42);\nint index = rng.nextInt(4); // 0, 1, 2 or 3\nint floor = 10 + rng.nextInt(3); // 10, 11 or 12",
+                    "question": "How many outcomes are in the inclusive range 4 through 9? What would nextInt(9) do instead?"
+                },
+                {
+                    "title": "Deterministic randomness is testable randomness",
+                    "text": "A caller-supplied generator is a dependency, just like a data repository will be in a later chapter. A test can seed two independent generators with the same value, ask each for the same sequence, and compare results. Do not create a new generator with a fixed seed inside every roll: that would repeatedly produce the same initial result rather than advance a sequence.",
+                    "code": "Random first = new Random(9);\nRandom second = new Random(9);\nSystem.out.println(first.nextInt(8) == second.nextInt(8)); // true"
+                },
+                {
+                    "title": "Reasoning check",
+                    "text": "The range 4 through 9 contains six possible values. nextInt(9) alone produces values 0 through 8. Bounds and the number of outcomes are separate ideas."
+                }
+            ]
+        },
+        {
             "id": "02",
             "chapter": 2,
             "title": "The Spoils of Battle",
             "concept": "ArrayList",
             "xp": 100,
-            "story": "Recover the supplies scattered across the battlefield.",
-            "lesson": "An ArrayList is a resizable ordered collection. The enhanced for loop visits each element. Use add to append an element to a list.",
+            "story": "A scout returns with a list of recovered supplies. Some slots contain no item at all; others contain duplicate torches that are genuinely useful. The quartermaster asks for a clean manifest without damaging the original record. You are building a filter, a surprisingly common pattern in inventory systems and data processing.",
+            "lesson": "An array is useful when you know how many slots you need. An ArrayList manages an internal array for you and expands its storage when necessary. Unlike an array, its logical size is available through size(), and individual elements are accessed with get(index). The angle brackets specify what kind of object belongs in the collection. Java checks add calls against that type. A list of strings is not a list of integers. When you create a new list, it begins empty; each accepted element is appended at the end.",
             "task": "Return a new ArrayList containing only items whose names are not empty. Preserve order and duplicates.",
             "starter": "import java.util.ArrayList;\n\npublic class Main {\n    public static ArrayList<String> collectLoot(ArrayList<String> items) {\n        ArrayList<String> loot = new ArrayList<>();\n        // Your code here\n        return loot;\n    }\n}",
             "example": "[\"sword\", \"\", \"potion\"] → [\"sword\", \"potion\"]",
@@ -104,6 +781,11 @@
                 "String.isEmpty() tells you whether a string has zero characters."
             ],
             "sections": [
+                {
+                    "title": "The mental model",
+                    "text": "Filtering and deduplication are different operations. A filter asks whether each element qualifies independently. If two ropes both qualify, both belong in the output. A set would change the meaning of the input by collapsing duplicates. Also notice that a String containing a space has length one, not zero. isEmpty only checks length; isBlank also recognizes whitespace. Use the operation that matches the contract instead of silently changing the rules.",
+                    "question": "If a merchant asks for all affordable items but wants the original catalog unchanged, what two collections would you need? Trace the example with three inputs and write down the contents of the output list after each iteration."
+                },
                 {
                     "title": "Why use an ArrayList?",
                     "text": "An array has a fixed length once created. An ArrayList grows as elements are added. Its generic type tells Java which kind of object it contains. ArrayList<String> is a list of strings, not a list of arbitrary values.",
@@ -129,8 +811,8 @@
             "title": "Stack the Spoils",
             "concept": "HashMap",
             "xp": 100,
-            "story": "The adventurer’s pack is overflowing. Organize identical items into stacks.",
-            "lesson": "A HashMap associates keys with values. Here the key is an item name and the value is its quantity. put associates a value with a key, replacing any previous value. get retrieves a value.",
+            "story": "The guild has a problem: the same supplies occupy dozens of lines in its ledger. A count beside each item would let the quartermaster see what is available without scanning every receipt. A list describes individual arrivals; the new ledger describes the current quantity of each kind of item.",
+            "lesson": "A map is a relationship between a key and a value. In HashMap<String, Integer>, a key might be rope and its value might be 3. There is only one mapping for rope at a time. Calling put with that key again replaces its value; it does not create a second rope entry or automatically add to its count. Think of the map as an indexed lookup, not an ordered sequence. Iteration order is not guaranteed. The Integer type is a wrapper for int because Java generic type arguments must be reference types. Autoboxing and unboxing convert between them when needed.",
             "task": "Build an inventory mapping each collected item to the number of times it appears.",
             "starter": "import java.util.ArrayList;\nimport java.util.HashMap;\n\npublic class Main {\n    public static HashMap<String, Integer> buildInventory(ArrayList<String> collectedItems) {\n        HashMap<String, Integer> inventory = new HashMap<>();\n        // Your code here\n        return inventory;\n    }\n}",
             "example": "[\"ore\", \"potion\", \"ore\"] → {ore=2, potion=1}",
@@ -154,6 +836,11 @@
                 "Consider containsKey and get, or getOrDefault."
             ],
             "sections": [
+                {
+                    "title": "The mental model",
+                    "text": "The subtle issue is the first encounter with a key. get on a missing key returns null, not zero. Attempting arithmetic on a null Integer causes a NullPointerException because Java must unbox it first. containsKey can distinguish an absent mapping from a present one; getOrDefault lets you choose a fallback for absent keys. A count represents accumulated state, so replacing it with an unrelated constant loses information.",
+                    "question": "Consider a ledger of spell casts by mage name. Trace the sequence Ada, Lin, Ada. What is the map after each arrival? Why does calling put twice with the same key not create two entries? In a SQL setting this resembles grouping, but here you explicitly maintain state one record at a time."
+                },
                 {
                     "title": "Why a map instead of a list?",
                     "text": "A list stores individual elements in order. A map associates a unique key with a value. A key can represent an item name and its value can represent quantity. HashMap does not guarantee iteration order.",
@@ -180,8 +867,8 @@
             "title": "The Traveling Merchant",
             "concept": "HashMap & conditionals",
             "xp": 100,
-            "story": "A traveling merchant offers supplies for your next expedition. Spend your gold wisely.",
-            "lesson": "A conditional lets you choose whether to execute a block. A HashMap passed into a method can be modified by that method. The returned int can represent the remaining gold.",
+            "story": "The traveling merchant finally opens his stall. Your earlier inventory ledger is useful, but a purchase is more than inserting a record. Gold and inventory must agree. A failed purchase should leave the adventurer exactly as they were before approaching the stall.",
+            "lesson": "A business rule describes when a state transition is allowed. A purchase has a precondition (sufficient money), then two consequences: an inventory change and a new balance. The method receives a map reference, so mutating that map affects the object the caller supplied. The int gold is copied into the method; assigning a new number to that parameter does not update the caller’s variable. Returning the balance is how the caller receives the new value.",
             "task": "Implement purchaseItem. If the player can afford the item, increment its quantity in inventory and return the remaining gold. Otherwise leave inventory and gold unchanged. Assume nonnegative prices and gold.",
             "starter": "import java.util.HashMap;\n\npublic class Main {\n    public static int purchaseItem(HashMap<String, Integer> inventory, String itemName, int price, int playerGold) {\n        // Your code here\n        return playerGold;\n    }\n}",
             "example": "With 20 gold, buy a potion for 8 → 12 gold and one additional potion.",
@@ -197,6 +884,11 @@
                 "If the purchase is affordable, think about the existing quantity and the gold you must return."
             ],
             "sections": [
+                {
+                    "title": "The mental model",
+                    "text": "Order matters: if an update occurs before checking affordability, failure may leave the map changed. Think about checking all prerequisites before applying side effects. Exactly enough gold counts as sufficient; zero-price items are valid under this contract. A successful transaction changes both representations, whereas a failed one changes neither. In a real concurrent database application this would require a transaction; here we are practicing the rule in a single-threaded method.",
+                    "question": "Trace a purchase with 10 gold and a price of 11, then one with exactly 10 gold. What changes in each case? Explain why the harness needs to check the contents of the map as well as the returned number."
+                },
                 {
                     "title": "Conditions as business rules",
                     "text": "A conditional expresses when an action is allowed. Test the rule before changing state. A comparison using >= includes equality, which matters when a player has exactly enough gold.",

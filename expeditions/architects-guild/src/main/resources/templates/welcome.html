@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title th:text="${title}">Guildhall</title>
+        <link rel="stylesheet" th:href="@{/css/guildhall.css}" />
+    </head>
+    <body>
+        <main>
+            <p class="eyebrow">RUNEFORGE · EXPEDITION I</p>
+            <h1 th:text="${title}">The Architect's Guild</h1>
+            <p>
+                The quartermaster's ledger is waiting to be rebuilt. Your first
+                Spring application is awake.
+            </p>
+            <p>
+                Begin with the expedition guide and build the inventory system
+                one milestone at a time.
+            </p>
+        </main>
+    </body>
+</html>
