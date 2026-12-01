@@ -10,6 +10,7 @@ import {
 } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { FormsModule } from "@angular/forms";
+import { marked } from "marked";
 interface Quest {
     id: string;
     chapter: number;
@@ -99,6 +100,13 @@ class App implements OnInit, AfterViewChecked, OnDestroy {
     error = signal("");
     saved = signal("");
     mentor = signal("");
+    mentorHtml = computed(() =>
+        marked.parse(this.mentor(), {
+            async: false,
+            gfm: true,
+            breaks: true,
+        }),
+    );
     mentorMode = signal("");
     profile = signal("learner");
     aiEnabled = signal(false);

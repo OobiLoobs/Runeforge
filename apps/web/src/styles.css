@@ -435,6 +435,133 @@ small {
     display: block;
     margin-top: 12px;
 }
+
+/* Mentor Markdown responses */
+
+.mentor-response {
+    margin-top: 16px;
+    padding: 18px;
+    background: #1b1e26;
+    border: 1px solid #30343f;
+    border-left: 3px solid #ae9acd;
+    border-radius: 10px;
+    color: #e3e2e9;
+    font-size: 14px;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.mentor-response > :first-child {
+    margin-top: 0;
+}
+
+.mentor-response > :last-child {
+    margin-bottom: 0;
+}
+
+.mentor-response p {
+    margin: 0 0 14px;
+    color: #e3e2e9;
+    white-space: normal;
+}
+
+.mentor-response h1,
+.mentor-response h2,
+.mentor-response h3,
+.mentor-response h4 {
+    margin: 20px 0 10px;
+    color: #ae9acd;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.mentor-response strong {
+    color: #e3e2e9;
+    font-weight: 600;
+}
+
+.mentor-response ul,
+.mentor-response ol {
+    margin: 12px 0;
+    padding-left: 22px;
+}
+
+.mentor-response li {
+    margin-bottom: 6px;
+    padding-left: 3px;
+}
+
+.mentor-response li::marker {
+    color: #ae9acd;
+}
+
+.mentor-response code {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.88em;
+}
+
+.mentor-response :not(pre) > code {
+    padding: 2px 5px;
+    background: #30343f;
+    color: #c5b3e1;
+    border-radius: 4px;
+}
+
+.mentor-response pre {
+    margin: 14px 0;
+    padding: 14px;
+    background: #121419;
+    border: 1px solid #30343f;
+    border-radius: 8px;
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.6;
+}
+
+.mentor-response pre code {
+    padding: 0;
+    background: transparent;
+    color: #e3e2e9;
+    white-space: pre;
+}
+
+.mentor-response blockquote {
+    margin: 14px 0;
+    padding: 8px 14px;
+    border-left: 2px solid #83ac96;
+    color: #9699a8;
+}
+
+.mentor-response hr {
+    margin: 18px 0;
+    border: none;
+    border-top: 1px solid #30343f;
+}
+
+.mentor-response a {
+    color: #ae9acd;
+    text-decoration: underline;
+}
+
+.mentor-response table {
+    width: 100%;
+    margin: 14px 0;
+    border-collapse: collapse;
+}
+
+.mentor-response th,
+.mentor-response td {
+    padding: 8px;
+    border: 1px solid #30343f;
+    text-align: left;
+}
+
+.mentor-response th {
+    background: #242832;
+}
+
 .code-panel {
     overflow: hidden;
     min-width: 0;
