@@ -1,61 +1,186 @@
-<div class="shell">
-    <aside class="sidebar">
-        <button
-            class="brand"
-            aria-label="Runeforge home"
-            (click)="navigate('home')"
-            [disabled]="locked()"
-        >
-            <svg viewBox="0 0 80 80" aria-hidden="true">
-                <path
-                    d="M40 6 L66 32 L40 74 L14 32Z M40 6 L40 25 M40 53 V74 M14 32 L30 39 M66 32 L50 39 M40 25 L50 39 L40 53 L30 39Z"
+<div class="shell" [class.navigation-collapsed]="navigationCollapsed()">
+    <aside class="sidebar" id="main-navigation" aria-label="Main navigation">
+        <div class="nav-brand-row">
+            <button
+                class="brand"
+                aria-label="Runeforge home"
+                (click)="navigate('home')"
+                [disabled]="locked()"
+            >
+                <svg viewBox="0 0 80 80" aria-hidden="true">
+                    <path
+                        d="M40 6 L66 32 L40 74 L14 32Z M40 6 L40 25 M40 53 V74 M14 32 L30 39 M66 32 L50 39 M40 25 L50 39 L40 53 L30 39Z"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    /></svg
+                ><span>RUNEFORGE</span></button
+            ><button
+                class="nav-toggle"
+                type="button"
+                (click)="toggleNavigation()"
+                [attr.aria-label]="navigationCollapsed() ? 'Expand navigation' : 'Collapse navigation'"
+                [attr.title]="navigationCollapsed() ? 'Expand navigation' : 'Collapse navigation'"
+                [attr.aria-expanded]="!navigationCollapsed()"
+                aria-controls="main-navigation"
+            >
+                <svg
+                    class="nav-icon"
+                    viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    stroke-width="2.5"
+                    stroke-width="1.7"
                     stroke-linecap="round"
                     stroke-linejoin="round"
-                /></svg
-            ><span>RUNEFORGE</span>
-        </button>
+                    aria-hidden="true"
+                >
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <path d="M9 4v16" />
+                    <path
+                        [attr.d]="navigationCollapsed() ? 'm13 9 3 3-3 3' : 'm16 9-3 3 3 3'"
+                    />
+                </svg>
+            </button>
+        </div>
         <div class="nav-label">ADVENTURE</div>
         <button
             [class.active]="page()==='home'"
             (click)="navigate('home')"
             [disabled]="locked()"
+            aria-label="Overview"
+            [attr.title]="navigationCollapsed() ? 'Overview' : null"
         >
-            ⌂ <span>Overview</span></button
+            <svg
+                class="nav-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <path
+                    d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"
+                /></svg
+            ><span class="nav-text">Overview</span></button
         ><button
             [class.active]="page()==='curriculum'"
             (click)="navigate('curriculum')"
             [disabled]="locked()"
+            aria-label="Campaign"
+            [attr.title]="navigationCollapsed() ? 'Campaign' : null"
         >
-            ▤ <span>Campaign</span></button
+            <svg
+                class="nav-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <path
+                    d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"
+                /></svg
+            ><span class="nav-text">Campaign</span></button
         ><button
             [class.active]="page()==='quest'"
             (click)="current() && open(current()!)"
             [disabled]="locked()"
+            aria-label="Quest Workspace"
+            [attr.title]="navigationCollapsed() ? 'Quest Workspace' : null"
         >
-            ◇ <span>Quest workspace</span>
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-swords preview-icon"
+            >
+                <path d="m13 19 6-6" />
+                <path
+                    d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5"
+                />
+                <path
+                    d="m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586"
+                />
+                <path d="m16 16 4 4" />
+                <path d="m19 21 2-2" />
+                <path d="m5 14 4 4" />
+                <path d="m5 21-2-2" />
+                <path d="M7.5 16.5 4 20" /></svg
+            ><span class="nav-text">Quest Workspace</span>
         </button>
         <div class="nav-label">YOUR JOURNEY</div>
         <button
             [class.active]="page()==='profile'"
             (click)="navigate('profile')"
             [disabled]="locked()"
+            aria-label="Adventurer"
+            [attr.title]="navigationCollapsed() ? 'Adventurer' : null"
         >
-            ◎ <span>Adventurer</span></button
+            <svg
+                class="nav-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21v-2a8 8 0 0 1 16 0v2" /></svg
+            ><span class="nav-text">Adventurer</span></button
         ><button
             [class.active]="page()==='codex'"
             (click)="navigate('codex')"
             [disabled]="locked()"
+            aria-label="Codex"
+            [attr.title]="navigationCollapsed() ? 'Codex' : null"
         >
-            ▧ <span>Codex</span></button
+            <svg
+                class="nav-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <path
+                    d="M12 6C9 3 5 3 3 4v15c3-1 6-1 9 2 3-3 6-3 9-2V4c-2-1-6-1-9 2zM12 6v15"
+                /></svg
+            ><span class="nav-text">Codex</span></button
         >@if(profile()==='developer'){<button
             class="dev-nav"
             (click)="devOpen.set(!devOpen())"
             [disabled]="locked()"
+            aria-label="Developer Tools"
+            [attr.title]="navigationCollapsed() ? 'Developer Tools' : null"
         >
-            ⚙ <span>Developer tools</span></button
+            <svg
+                class="nav-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16" /></svg
+            ><span class="nav-text">Developer Tools</span></button
         >}
         <div class="sidebar-bottom">
             <span class="dot"></span> {{profile()==='developer'?'Developer
@@ -299,76 +424,126 @@
                     >
                 </div>
             </div>
-            <div class="work-grid">
-                <section class="panel lesson">
-                    <div class="eyebrow">THE STORY</div>
-                    <p class="story">{{q.story}}</p>
-                    <h2>Learn</h2>
-                    <p>{{q.lesson}}</p>
-                    @for(section of (q.sections ?? []);track section.title){
-                    <div class="lesson-section">
-                        <h3>{{section.title}}</h3>
-                        <p>{{section.text}}</p>
-                        @if(section.code){
-                        <pre class="example">{{section.code}}</pre>
-                        }@if(section.question){
-                        <p class="reflection">
-                            <strong>Think about it</strong
-                            ><br />{{section.question}}
-                        </p>
-                        }
-                    </div>
-                    }
-                    <h2>Your assignment</h2>
-                    <p>{{q.task}}</p>
-                    <pre class="example">{{q.example}}</pre>
-                    <div class="mentor">
-                        <div class="eyebrow">✦ THE MENTOR</div>
-                        <p>
-                            Stuck? Ask for a nudge without revealing the answer.
-                        </p>
-                        <ol class="hint-list">
-                            @for(h of revealedHints();track $index){
-                            <li>
-                                <small>HINT {{$index+1}}</small>
-                                <p>{{h}}</p>
-                            </li>
-                            }
-                        </ol>
-                        <button
-                            class="secondary hint-button"
-                            (click)="ask()"
-                            [disabled]="locked()||hintsExhausted()"
-                        >
-                            {{hintsExhausted()?'All hints
-                            revealed':mentorBusy()?'Loading…':'Reveal next
-                            hint'}}</button
-                        ><small class="hint-count" aria-live="polite"
-                            >{{revealedHints().length}} / {{q.hints.length}}
-                            hints revealed. @if(hintsExhausted()){No more
-                            authored hints for this quest.}</small
-                        >@if(aiEnabled()){
-                        <div class="ai-feedback">
-                            <button
-                                class="secondary"
-                                (click)="askAI()"
-                                [disabled]="locked()"
-                            >
-                                {{mentorBusy()?'Working…':'Ask local AI
-                                mentor'}}</button
-                            >@if (mentor()) {
-                            <div
-                                class="mentor-response"
-                                [innerHTML]="mentorHtml()"
-                            ></div>
-                            <small>{{ mentorMode() }}</small>
+            <div class="workspace-tabs" aria-label="Workspace tools">
+                <button
+                    [attr.aria-pressed]="!lessonCollapsed() && workspaceTab() === 'lesson'"
+                    (click)="selectWorkspaceTab('lesson')"
+                >
+                    Lesson &amp; hints
+                </button>
+                <button
+                    [attr.aria-pressed]="!lessonCollapsed() && workspaceTab() === 'mentor'"
+                    (click)="selectWorkspaceTab('mentor')"
+                >
+                    The Mentor
+                </button>
+                <button
+                    class="workspace-collapse"
+                    [attr.aria-expanded]="!lessonCollapsed()"
+                    aria-controls="quest-side-panel"
+                    (click)="toggleLesson()"
+                >
+                    {{ lessonCollapsed() ? 'Show quest panel' : 'Hide quest
+                    panel' }}
+                </button>
+            </div>
+            <div
+                class="work-grid mentor-workspace"
+                [class.lesson-collapsed]="lessonCollapsed()"
+                [style.--lesson-width]="split()+'%'"
+            >
+                <section
+                    id="quest-side-panel"
+                    class="panel lesson"
+                    [hidden]="lessonCollapsed()"
+                    [class.chat-active]="workspaceTab() === 'mentor'"
+                >
+                    <div [hidden]="workspaceTab() !== 'lesson'">
+                        <div class="eyebrow">THE STORY</div>
+                        <p class="story">{{q.story}}</p>
+                        <h2>Learn</h2>
+                        <p>{{q.lesson}}</p>
+                        @for(section of (q.sections ?? []);track section.title){
+                        <div class="lesson-section">
+                            <h3>{{section.title}}</h3>
+                            <p>{{section.text}}</p>
+                            @if(section.code){
+                            <pre class="example">{{section.code}}</pre>
+                            }@if(section.question){
+                            <p class="reflection">
+                                <strong>Think about it</strong
+                                ><br />{{section.question}}
+                            </p>
                             }
                         </div>
-                        }@else{<small class="hint-count"
-                            >Local AI is optional; see the setup guide.</small
-                        >}
+                        }
+                        <h2>Your assignment</h2>
+                        <p>{{q.task}}</p>
+                        <pre class="example">{{q.example}}</pre>
+                        <div class="mentor">
+                            <div class="eyebrow">AUTHORED HINTS</div>
+                            <p>
+                                Reveal a curated nudge, or open The Mentor for a
+                                conversation.
+                            </p>
+                            <ol class="hint-list">
+                                @for(h of revealedHints();track $index){
+                                <li>
+                                    <small>HINT {{$index+1}}</small>
+                                    <p>{{h}}</p>
+                                </li>
+                                }
+                            </ol>
+                            <button
+                                class="secondary hint-button"
+                                (click)="ask()"
+                                [disabled]="locked()||hintsExhausted()"
+                            >
+                                {{hintsExhausted()?'All hints revealed':'Reveal
+                                next hint'}}
+                            </button>
+                            <small class="hint-count" aria-live="polite"
+                                >{{revealedHints().length}} / {{q.hints.length}}
+                                hints revealed. @if(hintsExhausted()){No more
+                                authored hints for this quest.}</small
+                            >
+                            <button
+                                class="quiet"
+                                (click)="selectWorkspaceTab('mentor')"
+                            >
+                                Open The Mentor →
+                            </button>
+                        </div>
                     </div>
+                    @for(activeQuest of [q.id + ':' + mentorRevision()];track
+                    activeQuest){<realm-mentor-chat
+                        [hidden]="workspaceTab() !== 'mentor'"
+                        [questId]="q.id"
+                        [visible]="workspaceTab() === 'mentor' && !lessonCollapsed()"
+                        [code]="code()"
+                        [results]="mentorResults()"
+                        [enabled]="aiEnabled()"
+                        [locked]="locked()"
+                        (working)="mentorBusy.set($event)"
+                    ></realm-mentor-chat
+                    >}
                 </section>
+                <div
+                    class="workspace-divider"
+                    [hidden]="lessonCollapsed()"
+                    role="separator"
+                    tabindex="0"
+                    aria-label="Resize lesson and editor columns"
+                    aria-orientation="vertical"
+                    [attr.aria-valuemin]="25"
+                    [attr.aria-valuemax]="70"
+                    [attr.aria-valuenow]="split()"
+                    (pointerdown)="startResize($event)"
+                    (pointermove)="moveResize($event)"
+                    (pointerup)="endResize($event)"
+                    (pointercancel)="endResize($event)"
+                    (keydown)="resizeKey($event)"
+                ></div>
                 <section class="panel code-panel">
                     <div class="editor-top">
                         <span>◈ Main.java</span
@@ -550,13 +725,13 @@
                 class="panel dev-panel"
                 role="dialog"
                 aria-modal="true"
-                aria-label="Developer tools"
+                aria-label="Developer Tools"
                 (click)="$event.stopPropagation()"
             >
                 <div class="section-head">
                     <div>
                         <div class="eyebrow">ISOLATED TEST PROFILE</div>
-                        <h2>Developer tools</h2>
+                        <h2>Developer Tools</h2>
                     </div>
                     <button class="quiet" (click)="devOpen.set(false)">
                         Close ×

@@ -1,6 +1,6 @@
 {
     "name": "runeforge",
-    "version": "0.2.1",
+    "version": "0.2.2",
     "private": true,
     "workspaces": [
         "apps/web",
@@ -14,7 +14,8 @@
         "verify:course": "tsx scripts/verify-course.ts",
         "verify:state": "node scripts/verify-state.cjs",
         "format": "prettier --write .",
-        "format:check": "prettier --check ."
+        "format:check": "prettier --check .",
+        "verify:mentor": "node scripts/verify-mentor.cjs"
     },
     "devDependencies": {
         "concurrently": "^9.1.2",

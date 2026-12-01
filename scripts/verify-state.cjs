@@ -11,7 +11,14 @@ fs.mkdirSync(dist, { recursive: true });
 fs.cpSync(path.join(source, "courses"), path.join(temp, "courses"), {
     recursive: true,
 });
-for (const name of ["main", "runner", "java-ls", "course"])
+for (const name of [
+    "main",
+    "runner",
+    "java-ls",
+    "course",
+    "mentor",
+    "mentor-policy",
+])
     fs.writeFileSync(
         path.join(dist, name + ".js"),
         ts.transpileModule(

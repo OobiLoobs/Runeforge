@@ -1,3 +1,7 @@
+# Runeforge v0.2.2 — The Mentor’s Guidance
+
+Current release: see [the v0.2.2 mentor and workspace guide](docs/mentor-v0.2.2.md). The instructions below document the earlier v0.2.1 baseline; the former one-shot mentor button is replaced by the Mentor tab.
+
 # Runeforge v0.2.1 — Developer & learning update
 
 A local-first Java learning platform. Angular, TypeScript, NestJS, Monaco, JDK 21, optional PostgreSQL and Ollama. The Twilight Grove palette, Core Rune and approved fonts remain unchanged.
@@ -22,7 +26,7 @@ npm run dev:test  # independent developer profile (macOS/Linux)
 
 File storage: learner `.realm/progress.json`, developer `.realm/developer-progress.json`. Existing file-mode progress remains the learner's record. PostgreSQL uses `realm_state` row 1 for learner and row 2 for developer. The profile is selected server-side at startup, not by a browser toggle; developer endpoints reject learner requests. This is local separation, not authentication or a production security boundary. The developer banner and sidebar button identify test mode.
 
-Developer tools: mark target complete, preview completion/level-up without awarding XP, award XP through test completions until the next threshold (if reachable), load reference solution, seed half the released quests, reset one quest, reset all developer data. Target is the active quest in the workspace, otherwise the next incomplete quest. Resets require confirmation. Reference solutions are shipped as separate local author files and are not returned by learner endpoints; don't read them if you want to solve quests yourself. All released quests are already accessible in both modes, so no unlock toggle is needed. Progress uses completed quest IDs, not a freely editable XP balance.
+Developer Tools: mark target complete, preview completion/level-up without awarding XP, award XP through test completions until the next threshold (if reachable), load reference solution, seed half the released quests, reset one quest, reset all developer data. Target is the active quest in the workspace, otherwise the next incomplete quest. Resets require confirmation. Reference solutions are shipped as separate local author files and are not returned by learner endpoints; don't read them if you want to solve quests yourself. All released quests are already accessible in both modes, so no unlock toggle is needed. Progress uses completed quest IDs, not a freely editable XP balance.
 
 ## Optional local AI mentor (recommend enabling before switching storage)
 

@@ -1,0 +1,124 @@
+<div class="mentor-chat">
+    <header class="mentor-chat-head">
+        <div>
+            <div class="eyebrow">THE MENTOR</div>
+            <small>Local conversation · saved per quest</small>
+        </div>
+        <button
+            type="button"
+            class="quiet"
+            (click)="clear()"
+            [disabled]="locked || busy() || !ready() || !messages().length"
+        >
+            Clear chat
+        </button>
+    </header>
+    <div class="mentor-context">
+        <span>Current code attached</span
+        ><span
+            >{{ results ? 'Matching test results attached' : 'No current test
+            results' }}</span
+        >
+    </div>
+    <div
+        class="mentor-transcript"
+        #transcript
+        role="log"
+        aria-live="polite"
+        aria-label="Mentor conversation"
+    >
+        @if(!ready() && !error()){
+        <p class="muted">Loading conversation…</p>
+        } @if(archivedCount()){<small
+            >{{ archivedCount() }} older messages were removed from this saved
+            thread.</small
+        >} @if(ready() && !messages().length){
+        <div class="mentor-empty">
+            <h3>What are you working through?</h3>
+            <p>
+                Ask a question about Java or request a nudge. I'll help you
+                reason through the problem without taking it away from you.
+            </p>
+        </div>
+        } @for(m of rendered(); track m.id){
+        <article
+            class="mentor-message"
+            [class.student-message]="m.role === 'user'"
+        >
+            <div class="mentor-message-label">
+                {{ m.role === 'user' ? 'YOU' : 'MENTOR' }} @if(m.mode ===
+                'solution'){<span class="mentor-spoiler">SOLUTION</span>}
+            </div>
+            @if(m.role === 'assistant'){
+            <div
+                class="mentor-response mentor-markdown"
+                [innerHTML]="m.html"
+            ></div>
+            @if(m.guarded){<small
+                >Conservative hint · response guard activated</small
+            >}} @else{
+            <p class="mentor-student-text">{{m.content}}</p>
+            }
+        </article>
+        } @if(pending()){
+        <article class="mentor-message student-message">
+            <div class="mentor-message-label">YOU</div>
+            <p class="mentor-student-text">{{pending()}}</p>
+        </article>
+        <div class="mentor-thinking" role="status">
+            <span></span> Mentor is considering your question…
+        </div>
+        }
+    </div>
+    @if(error()){
+    <div class="mentor-chat-error" role="alert">
+        {{error()}} @if(!ready()){<button class="quiet" (click)="load()">
+            Retry loading</button
+        >}
+    </div>
+    } @if(!enabled){
+    <p class="muted">
+        Ollama is not configured. Your saved chat remains readable.
+    </p>
+    }
+    <div class="mentor-composer">
+        <div class="mentor-composer-actions">
+            <button
+                class="secondary"
+                (click)="send('hint')"
+                [disabled]="locked || busy() || !ready() || !enabled"
+            >
+                Request a nudge</button
+            ><button
+                class="quiet mentor-reveal"
+                (click)="send('solution')"
+                [disabled]="locked || busy() || !ready() || !enabled"
+            >
+                Reveal solution…
+            </button>
+        </div>
+        <label class="mentor-input-label" for="mentor-question"
+            >Ask a follow-up question</label
+        >
+        <textarea
+            id="mentor-question"
+            rows="3"
+            maxlength="2000"
+            placeholder="Why does my code behave this way?"
+            [value]="draft()"
+            (input)="draft.set($any($event.target).value)"
+            (keydown)="keydown($event)"
+            [disabled]="busy() || !enabled || !ready()"
+        ></textarea>
+        <div class="mentor-composer-actions">
+            <small>⌘ / Ctrl + Enter to send · {{draft().length}} / 2000</small
+            ><button
+                class="primary"
+                (click)="send('question')"
+                [disabled]="locked || busy() || !ready() || !enabled || !draft().trim()"
+            >
+                Send ↑
+            </button>
+        </div>
+    </div>
+</div>
