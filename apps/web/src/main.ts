@@ -89,6 +89,27 @@ async function api<T>(path: string, body?: unknown): Promise<T> {
     templateUrl: "./app.html",
 })
 class App implements OnInit, AfterViewChecked, OnDestroy {
+    navigationCollapsed = signal(this.readNavigationPreference());
+    private readNavigationPreference(): boolean {
+        try {
+            return (
+                localStorage.getItem("runeforge.navigation.v1") === "collapsed"
+            );
+        } catch {
+            return false;
+        }
+    }
+    toggleNavigation() {
+        this.navigationCollapsed.update((value) => !value);
+        try {
+            localStorage.setItem(
+                "runeforge.navigation.v1",
+                this.navigationCollapsed() ? "collapsed" : "expanded",
+            );
+        } catch {
+            /* optional preference */
+        }
+    }
     lessonCollapsed = signal(false);
     mentorRevision = signal(0);
     workspaceTab = signal<"lesson" | "mentor">("lesson");

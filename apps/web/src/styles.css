@@ -1551,3 +1551,108 @@ button:disabled {
         min-height: 420px;
     }
 }
+
+/* Runeforge navigation rail — v0.2.2 add-on */
+.shell {
+    transition: grid-template-columns 180ms ease;
+}
+.shell > main {
+    min-width: 0;
+}
+.sidebar .nav-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 24px;
+}
+.sidebar .nav-brand-row .brand {
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+    letter-spacing: 1px;
+    font-size: 13px;
+}
+.sidebar .nav-brand-row .brand svg {
+    width: 29px;
+    height: 29px;
+}
+.sidebar .nav-toggle {
+    flex: none;
+    padding: 6px;
+    justify-content: center;
+}
+.sidebar .nav-icon {
+    width: 20px;
+    height: 20px;
+    flex: none;
+}
+.sidebar .nav-text {
+    white-space: nowrap;
+}
+.sidebar button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+@media (min-width: 681px) {
+    .shell.navigation-collapsed {
+        grid-template-columns: 64px minmax(0, 1fr);
+    }
+    .shell.navigation-collapsed .sidebar {
+        padding: 20px 8px;
+        gap: 4px;
+    }
+    .shell.navigation-collapsed .nav-brand-row {
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+    .shell.navigation-collapsed .sidebar .brand {
+        flex: none;
+    }
+    .shell.navigation-collapsed .brand span,
+    .shell.navigation-collapsed .nav-text,
+    .shell.navigation-collapsed .nav-label,
+    .shell.navigation-collapsed .sidebar-bottom {
+        display: none;
+    }
+    .shell.navigation-collapsed .sidebar button {
+        justify-content: center;
+        padding: 11px 0;
+    }
+    .shell.navigation-collapsed .nav-brand-row button {
+        width: 100%;
+    }
+    .shell.navigation-collapsed .sidebar .dev-nav {
+        margin-top: 8px;
+    }
+}
+@media (min-width: 681px) and (max-width: 1000px) {
+    .sidebar .nav-brand-row {
+        flex-wrap: wrap;
+    }
+    .sidebar .nav-brand-row .brand {
+        flex-basis: 100%;
+    }
+}
+@media (max-width: 680px) {
+    .sidebar .nav-brand-row {
+        width: 100%;
+        margin: 0 0 4px;
+    }
+    .sidebar .nav-brand-row .brand {
+        width: auto;
+    }
+    .shell.navigation-collapsed .nav-text,
+    .shell.navigation-collapsed .brand span {
+        display: none;
+    }
+    .shell.navigation-collapsed .sidebar button {
+        justify-content: center;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .shell {
+        transition: none;
+    }
+}
